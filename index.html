@@ -11,13 +11,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://cdn.pixabay.com">
 <style>
-/* NES:Focus v1.1.0. Clean design system shared with NES:Sudoku and NES Finance:
+/* NES:Focus v1.1.1. Clean design system shared with NES:Sudoku and NES Finance:
    same tokens (spacing, radius, border, shadow), same typography
    (Inter body, Space Grotesk headings, Noto Sans Myanmar), same component
    system (.btn, .card, .field, .input, .badge, .row, .seg, .modal-card)
    used identically across every view. Pink brand stays. Fun layer on top:
-   six themes with real personalities, a breathing lotus buddy, chunky
-   rounded icons, playful empty states. Mobile-first, 375px first. */
+   ten themes with real personalities (four new ones free), a breathing lotus
+   buddy, chunky rounded icons, playful empty states, a timeline Patch Notes
+   view, and a premium Calm songs player. Contact us and Buy a coffee live
+   once, on the Support page. Mobile-first, 375px first. */
 :root {
   --hero-grad: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 55%, #fbcfe8 100%);
   --pink: #ec4899;
@@ -79,6 +81,26 @@ html[data-accent="christmas"] {
   --pink: #dc2626; --pink-dark: #b91c1c; --pink-deep: #991b1b; --pink-soft: #fee2e2; --pink-ring: rgba(220, 38, 38, 0.25);
   --bg: #fdf2f2; --surface-2: #fbe7e7; --surface-3: #f6d5d5; --line: #f2d9d9; --line-strong: #e8bcbc;
 }
+html[data-accent="lavender"] {
+  --hero-grad: linear-gradient(135deg, #f7f4fc 0%, #ede9fe 55%, #ddd6fe 100%);
+  --pink: #8b7bc7; --pink-dark: #6d5ba8; --pink-deep: #4c3f7d; --pink-soft: #ede9fe; --pink-ring: rgba(139, 123, 199, 0.28);
+  --bg: #f7f4fc; --surface-2: #eee9f8; --surface-3: #ded5f2; --line: #e4ddf3; --line-strong: #cfc2ec;
+}
+html[data-accent="mint"] {
+  --hero-grad: linear-gradient(135deg, #effdf8 0%, #ccfbf1 55%, #99f6e4 100%);
+  --pink: #0d9488; --pink-dark: #0f766e; --pink-deep: #115e59; --pink-soft: #ccfbf1; --pink-ring: rgba(13, 148, 136, 0.25);
+  --bg: #effdf8; --surface-2: #e2f7f0; --surface-3: #c9efe4; --line: #d4ece4; --line-strong: #b2dccf;
+}
+html[data-accent="peach"] {
+  --hero-grad: linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #fda4af 100%);
+  --pink: #f97316; --pink-dark: #ea580c; --pink-deep: #9a3412; --pink-soft: #ffedd5; --pink-ring: rgba(249, 115, 22, 0.25);
+  --bg: #fff7ed; --surface-2: #fdeedd; --surface-3: #f9dcc0; --line: #f3ddc8; --line-strong: #eac8a4;
+}
+html[data-accent="sky"] {
+  --hero-grad: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 55%, #bae6fd 100%);
+  --pink: #0ea5e9; --pink-dark: #0284c7; --pink-deep: #075985; --pink-soft: #e0f2fe; --pink-ring: rgba(14, 165, 233, 0.25);
+  --bg: #f0f9ff; --surface-2: #e3f1fb; --surface-3: #cfe6f7; --line: #d8e9f6; --line-strong: #bcd9ef;
+}
 html.dark {
   --hero-grad: linear-gradient(135deg, #2a1a25 0%, #3b1f31 55%, #4a1533 100%);
   --pink: #f472b6;
@@ -129,6 +151,26 @@ html.dark[data-accent="christmas"] {
   --hero-grad: linear-gradient(135deg, #2b1717 0%, #381d1d 55%, #482626 100%);
   --pink: #f87171; --pink-dark: #ef4444; --pink-deep: #fca5a5; --pink-soft: rgba(220, 38, 38, 0.2); --pink-ring: rgba(248, 113, 113, 0.32);
   --bg: #1f0f0f; --surface: #2b1717; --surface-2: #381d1d; --surface-3: #482626; --line: #3d2222; --line-strong: #553030;
+}
+html.dark[data-accent="lavender"] {
+  --hero-grad: linear-gradient(135deg, #1d1730 0%, #271f42 55%, #352a5c 100%);
+  --pink: #b8a5dd; --pink-dark: #8b7bc7; --pink-deep: #d8cdf0; --pink-soft: rgba(139, 123, 199, 0.2); --pink-ring: rgba(184, 165, 221, 0.32);
+  --bg: #191423; --surface: #221b31; --surface-2: #2c2340; --surface-3: #382c52; --line: #33284a; --line-strong: #4a3a6e;
+}
+html.dark[data-accent="mint"] {
+  --hero-grad: linear-gradient(135deg, #0d1f1b 0%, #122b25 55%, #1a3d33 100%);
+  --pink: #2dd4bf; --pink-dark: #14b8a6; --pink-deep: #5eead4; --pink-soft: rgba(13, 148, 136, 0.2); --pink-ring: rgba(45, 212, 191, 0.32);
+  --bg: #0b1a17; --surface: #102420; --surface-2: #163029; --surface-3: #1e3f35; --line: #1b322c; --line-strong: #2a4a40;
+}
+html.dark[data-accent="peach"] {
+  --hero-grad: linear-gradient(135deg, #2b1a10 0%, #3a2413 55%, #4a2f1a 100%);
+  --pink: #fdba74; --pink-dark: #fb923c; --pink-deep: #fed7aa; --pink-soft: rgba(249, 115, 22, 0.2); --pink-ring: rgba(253, 186, 116, 0.32);
+  --bg: #211309; --surface: #2c1a0e; --surface-2: #3a2413; --surface-3: #4a2f1a; --line: #402a18; --line-strong: #573d24;
+}
+html.dark[data-accent="sky"] {
+  --hero-grad: linear-gradient(135deg, #0e1e2c 0%, #142c3f 55%, #1d3d56 100%);
+  --pink: #38bdf8; --pink-dark: #0ea5e9; --pink-deep: #7dd3fc; --pink-soft: rgba(14, 165, 233, 0.2); --pink-ring: rgba(56, 189, 248, 0.32);
+  --bg: #0a1722; --surface: #10222f; --surface-2: #162e40; --surface-3: #1f3d55; --line: #1b3245; --line-strong: #2a4a62;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -486,25 +528,43 @@ html.dark .xp-line { color: var(--pink); }
 .breath-circle .breath-label { font-weight: 700; font-size: 17px; }
 .breath-circle .breath-time { font-family: var(--font-head); font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 
-/* ---------- Music ---------- */
+/* ---------- Music: premium player ---------- */
 .track-list { display: flex; flex-direction: column; }
-.track { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+.track { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
 .track:last-child { border-bottom: 0; }
-.track-art { width: 46px; height: 46px; border-radius: var(--radius-md); background: var(--pink-soft); color: var(--pink-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.track-art { width: 56px; height: 56px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--pink-soft), var(--surface-3)); color: var(--pink-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 html.dark .track-art { color: var(--pink); }
 .track-meta { flex: 1; min-width: 0; }
-.track-meta strong { display: block; font-size: 15px; }
-.track-meta span { display: block; color: var(--muted); font-size: 13.5px; }
-.track-meta .track-license { font-size: 12.5px; line-height: 1.4; margin-top: 2px; }
-.track-link { font-weight: 700; font-size: 12.5px; }
-.track-play { border-radius: 50%; width: 42px; height: 42px; }
+.track-meta strong { display: block; font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-meta span { display: block; color: var(--muted); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-dur { font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.track-play { border-radius: 50%; width: 42px; height: 42px; flex-shrink: 0; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+.track-play:active { transform: scale(0.94); }
+.track.playing { background: var(--pink-soft); }
 .track.playing .track-art { background: var(--pink); color: #fff; }
+.track.playing .track-meta strong { color: var(--pink-deep); }
+html.dark .track.playing .track-meta strong { color: var(--pink); }
+.track.playing .track-play { color: var(--pink-dark); border-color: var(--pink); }
+html.dark .track.playing .track-play { color: var(--pink); }
+/* Now Playing bar at the top of the Calm songs view. */
+.np-bar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 12px; }
+.np-art { width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--pink); color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.np-meta { flex: 1; min-width: 0; }
+.np-label { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pink-dark); }
+html.dark .np-label { color: var(--pink); }
+.np-meta strong { display: block; font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-meta span { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-eq { color: var(--pink); flex-shrink: 0; }
+.np-btn { flex-shrink: 0; }
+.music-note { margin-top: 12px; line-height: 1.6; }
+.music-note a { font-weight: 700; }
 .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; }
 .eq i { width: 3px; background: currentColor; border-radius: 2px; animation: eqBounce 0.9s ease-in-out infinite; }
 .eq i:nth-child(1) { height: 8px; }
 .eq i:nth-child(2) { height: 16px; animation-delay: 0.2s; }
 .eq i:nth-child(3) { height: 11px; animation-delay: 0.4s; }
 @keyframes eqBounce { 0%, 100% { transform: scaleY(0.5); } 50% { transform: scaleY(1); } }
+.eq.paused i { animation-play-state: paused; }
 
 /* ---------- Support ---------- */
 .ground-step { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
@@ -533,6 +593,23 @@ html.dark .track-art { color: var(--pink); }
 .theme-tag { color: var(--muted); font-size: 12.5px; }
 .theme-note { color: var(--muted); font-size: 12.5px; font-weight: 600; }
 .theme-lock { position: absolute; top: 8px; right: 8px; color: var(--muted); display: flex; background: var(--surface); border-radius: 999px; padding: 3px; }
+
+/* ---------- Patch Notes timeline ---------- */
+.pn-timeline { position: relative; padding-left: 26px; }
+.pn-timeline::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 1px; background: var(--line-strong); }
+.pn-entry { position: relative; padding-bottom: 24px; }
+.pn-entry:last-child { padding-bottom: 0; }
+.pn-dot {
+  position: absolute; left: -26px; top: 5px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--pink); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong);
+}
+.pn-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pn-ver { background: var(--pink); color: #fff; border-color: transparent; font-size: 13px; padding: 6px 11px; }
+html.dark .pn-ver { background: var(--pink-dark); }
+.pn-latest { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.pn-bullets { list-style: none; margin-top: 10px; }
+.pn-bullets li { position: relative; padding-left: 16px; color: var(--muted); margin: 6px 0; }
+.pn-bullets li::before { content: ''; position: absolute; left: 0; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); opacity: 0.6; }
 
 /* ---------- Coffee ---------- */
 .qr-wrap { text-align: center; }
@@ -583,11 +660,6 @@ html.dark .wn-ver { color: var(--pink); }
 
 /* ---------- Footer ---------- */
 .site-footer { max-width: 1080px; margin: 0 auto; padding: 8px 16px 48px; color: var(--muted); font-size: 14px; }
-.footer-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
-.footer-block { padding: 20px; }
-.footer-block h3 { color: var(--ink); font-size: 16px; margin-bottom: 4px; }
-.footer-block p { margin-bottom: 14px; }
-.footer-block .btn { width: 100%; }
 .version-line { margin-top: 14px; }
 .credit-line, .support-line { margin-top: 8px; }
 .credit-tile { width: 24px; height: 24px; border-radius: 6px; background: #fff; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; vertical-align: -6px; margin-right: 6px; }
@@ -602,7 +674,6 @@ html.dark .wn-ver { color: var(--pink); }
   .wn-backdrop, .modal-backdrop { align-items: center; }
 }
 @media (max-width: 768px) {
-  .footer-blocks { grid-template-columns: 1fr; }
   .brand-tag { display: none; }
 }
 @media (max-width: 767px) {
@@ -946,9 +1017,21 @@ html.dark .wn-ver { color: var(--pink); }
       <h1 data-i18n="Calm songs">Calm songs</h1>
       <p class="view-desc" data-i18n="Free lofi tracks and ambient sounds made in your browser. Play one while you focus or rest.">Free lofi tracks and ambient sounds made in your browser. Play one while you focus or rest.</p>
     </div>
+    <div class="card np-bar hidden" id="nowPlayingBar">
+      <div class="np-art" id="npArt"></div>
+      <div class="np-meta">
+        <span class="np-label" data-i18n="Now Playing">Now Playing</span>
+        <strong id="npTitle"></strong>
+        <span id="npArtist"></span>
+      </div>
+      <span class="eq np-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+      <button class="icon-btn np-btn" id="npPlayBtn" type="button" aria-label="Pause"></button>
+      <button class="icon-btn np-btn" id="npStopBtn" type="button" aria-label="Stop"></button>
+    </div>
     <div class="card">
       <div class="track-list" id="musicList"></div>
     </div>
+    <p class="note music-note"><span data-i18n="Pixabay tracks are free under the Pixabay Content License, streamed from Pixabay, no file is stored.">Pixabay tracks are free under the Pixabay Content License, streamed from Pixabay, no file is stored.</span> <a class="link" href="https://pixabay.com/music/lofi-tokyo-lofi-604786/" target="_blank" rel="noopener">Tokyo Lofi</a> &middot; <a class="link" href="https://pixabay.com/music/lofi-lofi-586095/" target="_blank" rel="noopener">Lofi</a> &middot; <a class="link" href="https://pixabay.com/music/lofi-lofi-music-643774/" target="_blank" rel="noopener">Lofi Music</a> &middot; <span data-i18n="Ambient sounds are generated in your browser with Web Audio.">Ambient sounds are generated in your browser with Web Audio.</span></p>
     <div class="section">
       <div class="card card-pad">
         <h3 data-i18n="Play your own calm music">Play your own calm music</h3>
@@ -1009,9 +1092,77 @@ html.dark .wn-ver { color: var(--pink); }
       <div class="card card-pad">
         <h3 data-i18n="If things feel heavy">If things feel heavy</h3>
         <p data-i18n="This app is a calm space, not a doctor. If you are struggling or in crisis, please reach out to a local professional, a counsellor, or someone you trust. You do not have to carry it alone.">This app is a calm space, not a doctor. If you are struggling or in crisis, please reach out to a local professional, a counsellor, or someone you trust. You do not have to carry it alone.</p>
-        <div class="toolbar-row" style="margin-top: 12px;">
-          <button class="btn" id="supportEmailBtn" type="button" data-i18n="Email">Email</button>
-          <a class="btn ghost" href="#contact" data-i18n="Contact us">Contact us</a>
+      </div>
+    </div>
+    <div class="section" id="supportContact">
+      <div class="card card-pad">
+        <div class="section-head"><h2 data-i18n="Contact us">Contact us</h2></div>
+        <p data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
+        <div class="field" style="margin-top: 12px;">
+          <label for="contactName" data-i18n="Your name (optional)">Your name (optional)</label>
+          <input class="input" id="contactName" type="text" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="contactQuestion" data-i18n="Your question">Your question</label>
+          <textarea class="input" id="contactQuestion" data-i18n-ph="Write your question here" placeholder="Write your question here"></textarea>
+        </div>
+        <button class="btn" id="contactSendBtn" type="button" data-i18n="Send">Send</button>
+        <p class="note" style="margin-top: 10px;" data-i18n="Your question opens in Telegram. Nothing is sent from this app.">Your question opens in Telegram. Nothing is sent from this app.</p>
+        <hr class="hairline">
+        <div class="toolbar-row">
+          <a class="btn" href="https://t.me/henzofflimits" target="_blank" rel="noopener" data-i18n="Message us on Telegram">Message us on Telegram</a>
+          <a class="btn ghost" href="mailto:hezlabdev@gmail.com" data-i18n="Email us">Email us</a>
+        </div>
+        <p class="note" style="margin-top: 10px;"><span data-i18n="Email">Email</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
+      </div>
+    </div>
+    <div class="section" id="supportCoffee">
+      <div class="card card-pad" id="coffeeForm">
+        <div class="section-head"><h2 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h2></div>
+        <p data-i18n="Help keep NES:Focus free with a cup of coffee.">Help keep NES:Focus free with a cup of coffee.</p>
+        <div class="qr-wrap" style="margin-top: 12px;">
+          <p data-i18n="Use KBZPay Scan to pay me">Use KBZPay Scan to pay me</p>
+          <img src="kbzpay-qr.jpg" alt="KBZPay QR code">
+          <p class="qr-name">Thitsar (******2394)</p>
+        </div>
+        <hr class="hairline">
+        <div class="field">
+          <label for="coffeeName" data-i18n="Your name (optional)">Your name (optional)</label>
+          <input class="input" id="coffeeName" type="text" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="coffeeAmount" data-i18n="Coffee amount (MMK, optional)">Coffee amount (MMK, optional)</label>
+          <input class="input" id="coffeeAmount" type="number" min="0" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label data-i18n="Payment screenshot">Payment screenshot</label>
+          <div class="toolbar-row">
+            <button class="btn" id="coffeePickBtn" type="button" data-i18n="Choose a screenshot">Choose a screenshot</button>
+            <span class="note" id="coffeeFileName">No file chosen</span>
+          </div>
+          <input type="file" id="coffeeFile" accept="image/*" class="hidden" aria-label="Choose a screenshot">
+          <img class="coffee-preview hidden" id="coffeePreview" alt="">
+        </div>
+        <button class="btn block" id="coffeeSubmit" type="button" data-i18n="Buy the coffee">Buy the coffee</button>
+        <p class="note" style="margin-top: 10px;" data-i18n="Nothing is sent to a server. Your coffees are saved only on this device.">Nothing is sent to a server. Your coffees are saved only on this device.</p>
+      </div>
+      <div class="card card-pad brewing hidden" id="coffeeBrewing">
+        <span class="brewing-cup"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M8 2.5c0 1.2 1.2 1.2 1.2 2.4"/><path d="M12.5 2.5c0 1.2 1.2 1.2 1.2 2.4"/></svg></span>
+        <p data-i18n="Brewing your cup of coffee...">Brewing your cup of coffee...</p>
+      </div>
+      <div class="card card-pad thanks hidden" id="coffeeThanks">
+        <div class="thanks-circle"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></div>
+        <h3 data-i18n="Thanks for the coffee">Thanks for the coffee</h3>
+        <p class="note" data-i18n="Thank you, your coffee was saved.">Thank you, your coffee was saved.</p>
+        <div class="toolbar-row" style="justify-content: center; margin-top: 14px;">
+          <a class="btn" href="https://t.me/henzofflimits" target="_blank" rel="noopener" data-i18n="Send the screenshot on Telegram">Send the screenshot on Telegram</a>
+          <button class="btn ghost" id="coffeeAgain" type="button" data-i18n="Buy another coffee">Buy another coffee</button>
+        </div>
+      </div>
+      <div class="section">
+        <div class="card">
+          <div class="section-head"><h2 data-i18n="Your coffees">Your coffees</h2></div>
+          <div id="coffeeList"><p class="note" data-i18n="No coffees yet.">No coffees yet.</p></div>
         </div>
       </div>
     </div>
@@ -1138,86 +1289,6 @@ html.dark .wn-ver { color: var(--pink); }
     </div>
   </section>
 
-  <!-- CONTACT -->
-  <section class="view" id="view-contact">
-    <div class="view-head">
-      <h1 data-i18n="Contact us">Contact us</h1>
-      <p class="view-desc" data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
-    </div>
-    <div class="card card-pad">
-      <div class="field">
-        <label for="contactName" data-i18n="Your name (optional)">Your name (optional)</label>
-        <input class="input" id="contactName" type="text" autocomplete="name">
-      </div>
-      <div class="field">
-        <label for="contactQuestion" data-i18n="Your question">Your question</label>
-        <textarea class="input" id="contactQuestion" data-i18n-ph="Write your question here" placeholder="Write your question here"></textarea>
-      </div>
-      <button class="btn" id="contactSendBtn" type="button" data-i18n="Send">Send</button>
-      <p class="note" style="margin-top: 10px;" data-i18n="Your question opens in Telegram. Nothing is sent from this app.">Your question opens in Telegram. Nothing is sent from this app.</p>
-      <hr class="hairline">
-      <div class="toolbar-row">
-        <a class="btn" href="https://t.me/henzofflimits" target="_blank" rel="noopener" data-i18n="Message us on Telegram">Message us on Telegram</a>
-        <a class="btn ghost" href="mailto:hezlabdev@gmail.com" data-i18n="Email us">Email us</a>
-      </div>
-      <p class="note" style="margin-top: 10px;"><span data-i18n="Email">Email</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
-    </div>
-  </section>
-
-  <!-- COFFEE -->
-  <section class="view" id="view-coffee">
-    <div class="view-head">
-      <h1 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h1>
-      <p class="view-desc" data-i18n="Help keep NES:Focus free with a cup of coffee.">Help keep NES:Focus free with a cup of coffee.</p>
-    </div>
-    <div class="card card-pad" id="coffeeForm">
-      <div class="qr-wrap">
-        <p data-i18n="Use KBZPay Scan to pay me">Use KBZPay Scan to pay me</p>
-        <img src="kbzpay-qr.jpg" alt="KBZPay QR code">
-        <p class="qr-name">Thitsar (******2394)</p>
-      </div>
-      <hr class="hairline">
-      <div class="field">
-        <label for="coffeeName" data-i18n="Your name (optional)">Your name (optional)</label>
-        <input class="input" id="coffeeName" type="text" autocomplete="name">
-      </div>
-      <div class="field">
-        <label for="coffeeAmount" data-i18n="Coffee amount (MMK, optional)">Coffee amount (MMK, optional)</label>
-        <input class="input" id="coffeeAmount" type="number" min="0" inputmode="numeric">
-      </div>
-      <div class="field">
-        <label data-i18n="Payment screenshot">Payment screenshot</label>
-        <div class="toolbar-row">
-          <button class="btn" id="coffeePickBtn" type="button" data-i18n="Choose a screenshot">Choose a screenshot</button>
-          <span class="note" id="coffeeFileName">No file chosen</span>
-        </div>
-        <input type="file" id="coffeeFile" accept="image/*" class="hidden" aria-label="Choose a screenshot">
-        <img class="coffee-preview hidden" id="coffeePreview" alt="">
-      </div>
-      <button class="btn block" id="coffeeSubmit" type="button" data-i18n="Buy the coffee">Buy the coffee</button>
-      <p class="note" style="margin-top: 10px;" data-i18n="Nothing is sent to a server. Your coffees are saved only on this device.">Nothing is sent to a server. Your coffees are saved only on this device.</p>
-    </div>
-    <div class="card card-pad brewing hidden" id="coffeeBrewing">
-      <span class="brewing-cup"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M8 2.5c0 1.2 1.2 1.2 1.2 2.4"/><path d="M12.5 2.5c0 1.2 1.2 1.2 1.2 2.4"/></svg></span>
-      <p data-i18n="Brewing your cup of coffee...">Brewing your cup of coffee...</p>
-    </div>
-    <div class="card card-pad thanks hidden" id="coffeeThanks">
-      <div class="thanks-circle"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></div>
-      <h3 data-i18n="Thanks for the coffee">Thanks for the coffee</h3>
-      <p class="note" data-i18n="Thank you, your coffee was saved.">Thank you, your coffee was saved.</p>
-      <div class="toolbar-row" style="justify-content: center; margin-top: 14px;">
-        <a class="btn" href="https://t.me/henzofflimits" target="_blank" rel="noopener" data-i18n="Send the screenshot on Telegram">Send the screenshot on Telegram</a>
-        <button class="btn ghost" id="coffeeAgain" type="button" data-i18n="Buy another coffee">Buy another coffee</button>
-      </div>
-    </div>
-    <div class="section">
-      <div class="card">
-        <div class="section-head"><h2 data-i18n="Your coffees">Your coffees</h2></div>
-        <div id="coffeeList"><p class="note" data-i18n="No coffees yet.">No coffees yet.</p></div>
-      </div>
-    </div>
-  </section>
-
   <!-- PATCH NOTES -->
   <section class="view" id="view-patchnotes">
     <div class="view-head">
@@ -1228,24 +1299,12 @@ html.dark .wn-ver { color: var(--pink); }
   </section>
 
   <footer class="site-footer">
-    <div class="footer-blocks">
-      <div class="card footer-block">
-        <h3 data-i18n="Contact us">Contact us</h3>
-        <p data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
-        <a class="btn" href="#contact" data-i18n="Contact us">Contact us</a>
-      </div>
-      <div class="card footer-block">
-        <h3 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h3>
-        <p data-i18n="Help keep NES:Focus free with a cup of coffee.">Help keep NES:Focus free with a cup of coffee.</p>
-        <a class="btn" href="#coffee"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M8 2.5c0 1.2 1.2 1.2 1.2 2.4"/><path d="M12.5 2.5c0 1.2 1.2 1.2 1.2 2.4"/></svg><span data-i18n="Buy a coffee">Buy a coffee</span></a>
-      </div>
-    </div>
     <p data-i18n="NES:Focus runs fully in your browser. Your sessions stay on your device.">NES:Focus runs fully in your browser. Your sessions stay on your device.</p>
     <p class="version-line" id="footerVersion" data-no-i18n></p>
     <p class="credit-line"><span class="credit-tile"><img src="hez-lab-logo.png" alt="HEZ Lab logo"></span><span data-i18n="Developed by HEZ Lab">Developed by HEZ Lab</span></p>
     <p class="support-line"><span data-i18n="Support">Support</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
     <p class="footer-links">
-      <a href="#" id="whatsNewLink" data-i18n="What's New">What's New</a> &middot; <a href="#patchnotes" data-i18n="Patch Notes">Patch Notes</a> &middot; <a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#contact" data-i18n="Contact us">Contact us</a> &middot; <a href="#coffee" data-i18n="Buy a coffee">Buy a coffee</a> &middot; <a href="https://nes-digital-hub.vercel.app" target="_blank" rel="noopener" data-i18n="Support us at NES Digital Hub">Support us at NES Digital Hub</a>
+      <a href="#" id="whatsNewLink" data-i18n="What's New">What's New</a> &middot; <a href="#patchnotes" data-i18n="Patch Notes">Patch Notes</a> &middot; <a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a> &middot; <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a> &middot; <a href="#support" data-i18n="Support">Support</a> &middot; <a href="https://nes-digital-hub.vercel.app" target="_blank" rel="noopener" data-i18n="Support us at NES Digital Hub">Support us at NES Digital Hub</a>
     </p>
   </footer>
 </main>
@@ -1330,10 +1389,10 @@ html.dark .wn-ver { color: var(--pink); }
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
   '1.0.0': [
     'NES:Focus is here: focus timers, meditation, breathing, and calm songs.',
@@ -1348,10 +1407,17 @@ const WHATS_NEW = {
     'Six themes with real personalities: Pink Blossom, Midnight Violet, Leafy Calm, Blue Waves, Golden Hour, and Cozy Christmas, each with its own colors and a live preview.',
     'A fun new icon set, chunky, rounded, and friendly, plus a bottom navigation bar on your phone.',
     'Warmer empty states, playful completion celebrations, and level-up toasts.'
+  ],
+  '1.1.1': [
+    'Patch Notes got a fresh timeline look, newest first with a Latest tag.',
+    'Four new free themes: Lavender Dream, Mint Fresh, Peach Glow, and Sky Calm.',
+    'Calm songs is now a proper music player: bigger art, durations, a Now Playing bar, and the license note moved out of every row.',
+    'Contact us and Buy a coffee now live in one place, on the Support page.'
   ]
 };
 /* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
 const PATCH_DATES = {
+  '1.1.1': '10 Dec 2026',
   '1.1.0': '10 Dec 2026',
   '1.0.0': '10 Dec 2026'
 };
@@ -1618,6 +1684,19 @@ const I18N_EN = {
   'Blue Waves': 'Blue Waves',
   'Golden Hour': 'Golden Hour',
   'Cozy Christmas': 'Cozy Christmas',
+  'Lavender Dream': 'Lavender Dream',
+  'Mint Fresh': 'Mint Fresh',
+  'Peach Glow': 'Peach Glow',
+  'Sky Calm': 'Sky Calm',
+  'Lavender': 'Lavender',
+  'Mint': 'Mint',
+  'Peach': 'Peach',
+  'Sky': 'Sky',
+  'Latest': 'Latest',
+  'Now Playing': 'Now Playing',
+  'Play': 'Play',
+  'Pixabay tracks are free under the Pixabay Content License, streamed from Pixabay, no file is stored.': 'Pixabay tracks are free under the Pixabay Content License, streamed from Pixabay, no file is stored.',
+  'Ambient sounds are generated in your browser with Web Audio.': 'Ambient sounds are generated in your browser with Web Audio.',
   'Tap a mood to save a quick check-in.': 'Tap a mood to save a quick check-in.'
 };
 const I18N_MY = {
@@ -1831,6 +1910,19 @@ const I18N_MY = {
   'Blue Waves': 'အပြာရောင် လှိုင်းများ',
   'Golden Hour': 'ရွှေရောင် နေဝင်ချိန်',
   'Cozy Christmas': 'နွေးထွေးသော ခရစ္စမတ်',
+  'Lavender Dream': 'လာဗင်ဒါ အိပ်မက်',
+  'Mint Fresh': 'လတ်ဆတ်သော ပူစီနံ',
+  'Peach Glow': 'မက်မွန် တောက်ပမှု',
+  'Sky Calm': 'ငြိမ်သက်သော ကောင်းကင်',
+  'Lavender': 'Lavender',
+  'Mint': 'Mint',
+  'Peach': 'Peach',
+  'Sky': 'Sky',
+  'Latest': 'နောက်ဆုံး',
+  'Now Playing': 'အခု ဖွင့်နေသည်',
+  'Play': 'ဖွင့်ပါ',
+  'Pixabay tracks are free under the Pixabay Content License, streamed from Pixabay, no file is stored.': 'Pixabay သီချင်းများက Pixabay Content License အောက်မှာ အခမဲ့ ဖြစ်ပြီး၊ Pixabay ကနေ တိုက်ရိုက် ဖွင့်တာပါ၊ ဖိုင် မသိမ်းပါဘူး။',
+  'Ambient sounds are generated in your browser with Web Audio.': 'ပတ်ဝန်းကျင် အသံများကို browser ထဲမှာ Web Audio နဲ့ ဖန်တီးထားတာပါ။',
   'Tap a mood to save a quick check-in.': 'စိတ်အခြေအနေကို နှိပ်ပြီး အမြန် စစ်ဆေးမှု သိမ်းပါ။'
 };
 function t(key) {
@@ -1850,17 +1942,22 @@ function applyLang(lang) {
   });
   saveSettingsNow();
 }
-/* App theme: the accent colour. Classic is pink, the rest are XP unlocks. */
+/* App theme: the accent colour. Classic is pink, the rest are XP unlocks,
+   except the four new themes, which are free. */
 const THEMES = [
   { key: 'classic', label: 'Classic', tag: 'Pink Blossom', color: '#ec4899', bg: '#fdf2f8', motif: 'petal' },
   { key: 'dark', label: 'Dark', tag: 'Midnight Violet', color: '#8b5cf6', bg: '#f5f1fb', motif: 'star' },
   { key: 'forest', label: 'Forest', tag: 'Leafy Calm', color: '#16a34a', bg: '#f2f8f2', motif: 'leaf' },
   { key: 'ocean', label: 'Ocean', tag: 'Blue Waves', color: '#0284c7', bg: '#eff7fd', motif: 'wave' },
   { key: 'sunset', label: 'Sunset', tag: 'Golden Hour', color: '#ea580c', bg: '#fdf3ec', motif: 'sun' },
-  { key: 'christmas', label: 'Christmas', tag: 'Cozy Christmas', color: '#dc2626', bg: '#fdf2f2', motif: 'snow' }
+  { key: 'christmas', label: 'Christmas', tag: 'Cozy Christmas', color: '#dc2626', bg: '#fdf2f2', motif: 'snow' },
+  { key: 'lavender', label: 'Lavender', tag: 'Lavender Dream', color: '#8b7bc7', bg: '#f7f4fc', motif: 'sprig' },
+  { key: 'mint', label: 'Mint', tag: 'Mint Fresh', color: '#0d9488', bg: '#effdf8', motif: 'mint' },
+  { key: 'peach', label: 'Peach', tag: 'Peach Glow', color: '#f97316', bg: '#fff7ed', motif: 'peach' },
+  { key: 'sky', label: 'Sky', tag: 'Sky Calm', color: '#0ea5e9', bg: '#f0f9ff', motif: 'cloud' }
 ];
-/* Theme costs in XP. Classic is free. */
-const THEME_COSTS = { classic: 0, dark: 100, forest: 200, ocean: 300, sunset: 400, christmas: 250 };
+/* Theme costs in XP. Classic and the four new themes are free. */
+const THEME_COSTS = { classic: 0, dark: 100, forest: 200, ocean: 300, sunset: 400, christmas: 250, lavender: 0, mint: 0, peach: 0, sky: 0 };
 function applyAppTheme() {
   const a = settings.accent || 'classic';
   document.documentElement.setAttribute('data-accent', a);
@@ -1886,10 +1983,13 @@ function toast(msg) {
 }
 
 /* ---------------- Router ---------------- */
-const ROUTES = ['home', 'focus', 'meditate', 'breathe', 'music', 'support', 'account', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'patchnotes'];
+/* Contact us and Buy a coffee live once, as sections of the Support view.
+   Old #contact and #coffee links still open Support. */
+const ROUTES = ['home', 'focus', 'meditate', 'breathe', 'music', 'support', 'account', 'settings', 'terms', 'cookies', 'patchnotes'];
 let currentRoute = 'home';
 function route() {
-  const hash = (location.hash || '#home').replace(/^#/, '');
+  let hash = (location.hash || '#home').replace(/^#/, '');
+  if (hash === 'contact' || hash === 'coffee') hash = 'support';
   const name = ROUTES.indexOf(hash) >= 0 ? hash : 'home';
   currentRoute = name;
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
@@ -1898,10 +1998,9 @@ function route() {
   if (name !== 'terms' && name !== 'cookies' && !settings.termsAccepted) updateTermsGate();
   if (name === 'home') Home.render();
   if (name === 'music') Music.renderList();
-  if (name === 'support') Support.render();
+  if (name === 'support') { Support.render(); Coffee.renderList(); }
   if (name === 'account') AccountView.render();
   if (name === 'settings') Settings.render();
-  if (name === 'coffee') Coffee.renderList();
   if (name === 'patchnotes') renderPatchNotes();
 }
 
@@ -1959,15 +2058,22 @@ function closeWhatsNew() {
   settings.lastSeenVersion = APP_VERSION;
   saveSettingsNow();
 }
-/* ---------------- Patch Notes ---------------- */
+/* ---------------- Patch Notes: vertical timeline, newest first ---------------- */
 function renderPatchNotes() {
   const el = $('#patchNotesList');
   if (!el) return;
   const vers = Object.keys(WHATS_NEW).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-  el.innerHTML = vers.map(v =>
-    '<div class="card card-pad" style="margin-bottom: 12px;"><h3>v' + esc(v) + ' <span class="note">' + esc(PATCH_DATES[v] || '') + '</span></h3><ul style="margin-top: 8px;">' +
-    (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></div>'
-  ).join('');
+  el.innerHTML = '<div class="pn-timeline">' + vers.map((v, i) =>
+    '<article class="pn-entry">' +
+    '<span class="pn-dot" aria-hidden="true"></span>' +
+    '<div class="pn-head">' +
+    '<span class="badge pn-ver">v' + esc(v) + '</span>' +
+    (i === 0 ? '<span class="badge pn-latest">' + esc(t('Latest')) + '</span>' : '') +
+    '<span class="badge">' + esc(PATCH_DATES[v] || '') + '</span>' +
+    '</div>' +
+    '<ul class="pn-bullets">' + (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>' +
+    '</article>'
+  ).join('') + '</div>';
 }
 function maybeShowWhatsNew() {
   if (settings.lastSeenVersion !== APP_VERSION && WHATS_NEW[APP_VERSION]) {
@@ -2161,6 +2267,7 @@ const Icons = (() => {
   const check = '<path d="M4.5 12.5l5 5 10-11"/>';
   const play = '<path d="M8 5.5v13l11-6.5z"/>';
   const pause = '<path d="M7 5h3.5v14H7z"/><path d="M13.5 5H17v14h-3.5z"/>';
+  const stop = '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/>';
   const music = '<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>';
   const wave = '<path d="M3 12h4l2-5 4 10 2-5h6"/>';
   const flame = '<path d="M12 2.5s5.5 4.6 5.5 10a5.5 5.5 0 0 1-11 0c0-2 1-3.8 2.3-5 .3 1.2 1 2 2 2.4C11 7.6 11.4 4.8 12 2.5z"/>';
@@ -2179,12 +2286,20 @@ const Icons = (() => {
   const leaf = '<path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14z"/><path d="M5 19C9 15 13 11 17 7"/>';
   const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>';
   const snow = '<path d="M12 2v20M4 6l16 12M20 6L4 18"/>';
+  const sprig = '<path d="M12 22V8"/><path d="M12 8c-2.2-0.6-3.2-2.4-2.8-4.6C11.4 4 12.4 5.8 12 8z"/><path d="M12 8c2.2-0.6 3.2-2.4 2.8-4.6C12.6 4 11.6 5.8 12 8z"/><path d="M12 13c-2.2-0.6-3.2-2.4-2.8-4.6C11.4 9 12.4 10.8 12 13z"/><path d="M12 13c2.2-0.6-3.2-2.4-2.8-4.6C12.6 9 11.6 10.8 12 13z"/><path d="M12 18c-2.2-0.6-3.2-2.4-2.8-4.6C11.4 14 12.4 15.8 12 18z"/><path d="M12 18c2.2-0.6-3.2-2.4-2.8-4.6C12.6 14 11.6 15.8 12 18z"/>';
+  const mintLeaf = '<path d="M12 21c0-6 1-10 7-13-1 7-2 11-7 13z"/><path d="M12 21c0-6-1-10-7-13 1 7 2 11 7 13z"/><path d="M12 21V10"/>';
+  const peach = '<circle cx="12" cy="14" r="7"/><path d="M12 7c0-2 1-3.5 3-4"/><path d="M15 3c2 0 3.5 1 4 2.5-2 1-4 0.5-4-2.5z"/>';
+  const cloud = '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>';
   function motifPath(key) {
     if (key === 'star') return star;
     if (key === 'leaf') return leaf;
     if (key === 'wave') return ocean;
     if (key === 'sun') return sun;
     if (key === 'snow') return snow;
+    if (key === 'sprig') return sprig;
+    if (key === 'mint') return mintLeaf;
+    if (key === 'peach') return peach;
+    if (key === 'cloud') return cloud;
     return petal;
   }
   /* Friendlier mood faces: bigger eyes, wider smiles, rosy cheeks on the
@@ -2227,6 +2342,7 @@ const Icons = (() => {
     check: (s) => svg(check, s || 20),
     play: (s) => svg(play, s || 20),
     pause: (s) => svg(pause, s || 20),
+    stop: (s) => svg(stop, s || 20),
     music: (s) => svg(music, s || 20),
     wave: (s) => svg(wave, s || 20),
     flame: (s) => svg(flame, s || 20),
@@ -2859,14 +2975,15 @@ const Breathe = (() => {
    calm music; it plays in this app only and is never uploaded. */
 const Music = (() => {
   const TRACKS = [
-    { kind: 'pixabay', title: 'Tokyo Lofi', artist: 'ZephiraMusic', url: 'https://cdn.pixabay.com/download/audio/2026/09/16/audio_d11dc204cf.mp3?filename=zephiramusic-tokyo-lofi-604786.mp3', page: 'https://pixabay.com/music/lofi-tokyo-lofi-604786/' },
-    { kind: 'pixabay', title: 'Lofi', artist: 'Sub_Clair', url: 'https://cdn.pixabay.com/download/audio/2026/08/15/audio_7249b5f798.mp3?filename=sub_clair-lofi-586095.mp3', page: 'https://pixabay.com/music/lofi-lofi-586095/' },
-    { kind: 'pixabay', title: 'Lofi Music', artist: 'BLESKSOUND', url: 'https://cdn.pixabay.com/download/audio/2026/11/29/audio_485b046643.mp3?filename=blesksound-lofi-music-643774.mp3', page: 'https://pixabay.com/music/lofi-lofi-music-643774/' },
+    { kind: 'pixabay', title: 'Tokyo Lofi', artist: 'ZephiraMusic', dur: '3:00', url: 'https://cdn.pixabay.com/download/audio/2026/09/16/audio_d11dc204cf.mp3?filename=zephiramusic-tokyo-lofi-604786.mp3', page: 'https://pixabay.com/music/lofi-tokyo-lofi-604786/' },
+    { kind: 'pixabay', title: 'Lofi', artist: 'Sub_Clair', dur: '3:34', url: 'https://cdn.pixabay.com/download/audio/2026/08/15/audio_7249b5f798.mp3?filename=sub_clair-lofi-586095.mp3', page: 'https://pixabay.com/music/lofi-lofi-586095/' },
+    { kind: 'pixabay', title: 'Lofi Music', artist: 'BLESKSOUND', dur: '2:51', url: 'https://cdn.pixabay.com/download/audio/2026/11/29/audio_485b046643.mp3?filename=blesksound-lofi-music-643774.mp3', page: 'https://pixabay.com/music/lofi-lofi-music-643774/' },
     { kind: 'ambient', key: 'rain', title: 'Soft Rain', artist: 'Web Audio', url: '' },
     { kind: 'ambient', key: 'waves', title: 'Ocean Waves', artist: 'Web Audio', url: '' },
     { kind: 'ambient', key: 'tones', title: 'Soft Tones', artist: 'Web Audio', url: '' }
   ];
-  let current = null; /* track index */
+  let current = null; /* track index, or 'local' */
+  let paused = false;
   let audio = null;
   let localUrl = null, localName = '';
 
@@ -2961,6 +3078,27 @@ const Music = (() => {
     if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } audio = null; }
     stopAmbient();
     current = null;
+    paused = false;
+    renderList();
+  }
+  function trackIcon(tr) {
+    if (tr.kind === 'ambient') return tr.key === 'rain' ? Icons.rain(24) : tr.key === 'waves' ? Icons.ocean(24) : Icons.tone(24);
+    return Icons.music(24);
+  }
+  function togglePause() {
+    if (current === null) return;
+    if (paused) {
+      if (current === 'local' || (typeof current === 'number' && TRACKS[current].kind === 'pixabay')) {
+        if (audio) { const p = audio.play(); if (p && p.catch) p.catch(() => { Core.toast(Core.t('Music unavailable right now')); }); }
+        paused = false;
+      } else if (typeof current === 'number' && TRACKS[current].kind === 'ambient') {
+        if (startAmbient(TRACKS[current].key)) paused = false;
+      }
+    } else {
+      if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } }
+      if (typeof current === 'number' && TRACKS[current].kind === 'ambient') stopAmbient();
+      paused = true;
+    }
     renderList();
   }
   function playTrack(i) {
@@ -2969,6 +3107,7 @@ const Music = (() => {
     if (current === i) { stopAll(); return; }
     stopAll();
     current = i;
+    paused = false;
     if (tr.kind === 'ambient') {
       if (!startAmbient(tr.key)) { Core.toast(Core.t('Music unavailable right now')); current = null; }
       renderList();
@@ -2980,10 +3119,10 @@ const Music = (() => {
       audio.preload = 'auto';
       audio.addEventListener('error', () => {
         Core.toast(Core.t('Music unavailable right now'));
-        if (current === i) { current = null; renderList(); }
+        if (current === i) { current = null; paused = false; renderList(); }
       });
       audio.addEventListener('ended', () => {
-        if (current === i) { current = null; renderList(); }
+        if (current === i) { current = null; paused = false; renderList(); }
       });
       const p = audio.play();
       if (p && p.catch) p.catch(() => { Core.toast(Core.t('Music unavailable right now')); });
@@ -2994,30 +3133,46 @@ const Music = (() => {
   function playLocal(url, name) {
     stopAll();
     current = 'local';
+    paused = false;
     localUrl = url; localName = name;
     audio = new Audio();
     audio.src = url;
-    audio.addEventListener('ended', () => { if (current === 'local') { current = null; renderList(); } });
+    audio.addEventListener('ended', () => { if (current === 'local') { current = null; paused = false; renderList(); } });
     const p = audio.play();
     if (p && p.catch) p.catch(() => { Core.toast(Core.t('Music unavailable right now')); });
     renderList();
   }
   function trackRow(tr, i) {
     const isPlaying = current === i;
-    const iconHtml = tr.kind === 'ambient'
-      ? (tr.key === 'rain' ? Icons.rain(22) : tr.key === 'waves' ? Icons.ocean(22) : Icons.tone(22))
-      : Icons.music(22);
-    const license = tr.kind === 'pixabay'
-      ? Core.t('Pixabay Content License: free for personal and commercial use. Streamed from Pixabay, no file is stored in the app.')
-      : Core.t('Generated in your browser with Web Audio. No file, no download.');
-    const link = tr.kind === 'pixabay'
-      ? '<a class="track-link" href="' + tr.page + '" target="_blank" rel="noopener">Pixabay</a>' : '';
+    const dur = tr.kind === 'ambient' ? Core.t('Live') : (tr.dur || '');
     return '<div class="track' + (isPlaying ? ' playing' : '') + '" data-track="' + i + '">' +
-      '<div class="track-art">' + iconHtml + '</div>' +
-      '<div class="track-meta"><strong>' + Core.esc(tr.title) + '</strong><span>' + Core.esc(tr.artist) + '</span><span class="track-license">' + license + ' ' + link + '</span></div>' +
+      '<div class="track-art">' + trackIcon(tr) + '</div>' +
+      '<div class="track-meta"><strong>' + Core.esc(tr.title) + '</strong><span>' + Core.esc(tr.artist) + '</span></div>' +
+      '<span class="track-dur">' + Core.esc(dur) + '</span>' +
       '<button class="icon-btn track-play" data-play="' + i + '" aria-label="' + (isPlaying ? 'Pause' : 'Play') + ' ' + Core.esc(tr.title) + '">' +
-      (isPlaying ? '<span class="eq"><i></i><i></i><i></i></span>' : Icons.play(18)) +
+      (isPlaying ? '<span class="eq' + (paused ? ' paused' : '') + '"><i></i><i></i><i></i></span>' : Icons.play(18)) +
       '</button></div>';
+  }
+  function renderNowPlaying() {
+    const bar = Core.$('#nowPlayingBar');
+    if (!bar) return;
+    const isLocal = current === 'local';
+    const tr = (typeof current === 'number') ? TRACKS[current] : null;
+    if (!tr && !isLocal) { bar.classList.add('hidden'); return; }
+    bar.classList.remove('hidden');
+    const art = Core.$('#npArt');
+    if (art) art.innerHTML = isLocal ? Icons.music(22) : trackIcon(tr);
+    const title = Core.$('#npTitle');
+    if (title) title.textContent = isLocal ? localName : tr.title;
+    const artist = Core.$('#npArtist');
+    if (artist) artist.textContent = isLocal ? Core.t('Your file, played only in this app. Never uploaded.') : tr.artist;
+    const eq = Core.$('#npEq');
+    if (eq) eq.classList.toggle('paused', paused);
+    const playBtn = Core.$('#npPlayBtn');
+    if (playBtn) {
+      playBtn.innerHTML = paused ? Icons.play(18) : Icons.pause(18);
+      playBtn.setAttribute('aria-label', paused ? Core.t('Play') : Core.t('Pause'));
+    }
   }
   function renderList() {
     const list = Core.$('#musicList');
@@ -3026,17 +3181,26 @@ const Music = (() => {
     if (localUrl) {
       const isPlaying = current === 'local';
       html += '<div class="track' + (isPlaying ? ' playing' : '') + '">' +
-        '<div class="track-art">' + Icons.music(22) + '</div>' +
+        '<div class="track-art">' + Icons.music(24) + '</div>' +
         '<div class="track-meta"><strong>' + Core.esc(localName) + '</strong><span>' + Core.t('Your file, played only in this app. Never uploaded.') + '</span></div>' +
+        '<span class="track-dur"></span>' +
         '<button class="icon-btn track-play" data-play-local="1" aria-label="Play ' + Core.esc(localName) + '">' +
-        (isPlaying ? '<span class="eq"><i></i><i></i><i></i></span>' : Icons.play(18)) +
+        (isPlaying ? '<span class="eq' + (paused ? ' paused' : '') + '"><i></i><i></i><i></i></span>' : Icons.play(18)) +
         '</button></div>';
     }
     list.innerHTML = html;
     const label = Core.$('#localFileName');
     if (label && !localUrl) label.textContent = Core.t('No file chosen');
+    renderNowPlaying();
   }
   function init() {
+    const npPlay = Core.$('#npPlayBtn');
+    if (npPlay) npPlay.addEventListener('click', togglePause);
+    const npStop = Core.$('#npStopBtn');
+    if (npStop) {
+      npStop.innerHTML = Icons.stop(18);
+      npStop.addEventListener('click', stopAll);
+    }
     const list = Core.$('#musicList');
     if (list) list.addEventListener('click', e => {
       const b = e.target.closest('button[data-play]');
@@ -3114,8 +3278,6 @@ const Support = (() => {
     });
     const another = Core.$('#anotherKind');
     if (another) another.addEventListener('click', renderQuote);
-    const emailBtn = Core.$('#supportEmailBtn');
-    if (emailBtn) emailBtn.addEventListener('click', () => { location.href = 'mailto:hezlabdev@gmail.com'; });
     render();
   }
   return { init, render };
@@ -3252,9 +3414,9 @@ const Settings = (() => {
     const grid = Core.$('#themeGrid');
     if (!grid) return;
     grid.innerHTML = Core.THEMES.map(th => {
-      const unlocked = p.themes.indexOf(th.key) >= 0;
-      const active = (Core.settings.accent || 'classic') === th.key;
       const cost = Core.THEME_COSTS[th.key] || 0;
+      const unlocked = cost === 0 || p.themes.indexOf(th.key) >= 0;
+      const active = (Core.settings.accent || 'classic') === th.key;
       const label = unlocked ? (active ? Icons.check(14) : '') : Icons.lockSm(12);
       const note = unlocked ? (cost ? '' : Core.t('Free')) : cost + ' XP';
       return '<button class="theme-card' + (active ? ' on' : '') + '" data-theme="' + th.key + '">' +
@@ -3277,8 +3439,8 @@ const Settings = (() => {
       if (!b) return;
       const key = b.getAttribute('data-theme');
       const p = Account.progress();
-      if (p.themes.indexOf(key) < 0) {
-        const cost = Core.THEME_COSTS[key] || 0;
+      const cost = Core.THEME_COSTS[key] || 0;
+      if (cost > 0 && p.themes.indexOf(key) < 0) {
         const res = Account.unlockTheme(key, cost);
         if (!res.ok) {
           Core.toast(Core.t('You need') + ' ' + res.need + ' ' + Core.t('more XP to unlock'));
