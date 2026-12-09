@@ -1,0 +1,3137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NES:Focus</title>
+<meta name="description" content="NES:Focus, a focus and mindfulness session app. Focus timers, meditation, breathing, and calm songs.">
+<link rel="icon" type="image/png" href="logo-pink-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.pixabay.com">
+<style>
+/* NES:Focus v1.0.0. Mobile-first, 375px first, then 768px, then desktop.
+   De-slop rules: soft 14px radius, subtle borders, no heavy shadows,
+   clean inputs with clear focus states, consistent spacing and radius,
+   refined badges and buttons, polished light and dark tokens.
+   One shared component system (.btn, .card, .field, .row, .badge, .track)
+   used identically across every view. */
+:root {
+  --pink: #ec4899;
+  --pink-dark: #db2777;
+  --pink-soft: #fce7f3;
+  --pink-ink: #9d174d;
+  --gold: #f59e0b;
+  --green: #16a34a;
+  --red: #dc2626;
+  --bg: #fdf2f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #1e293b;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 14px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .06);
+  --danger: #dc2626;
+  --ok: #16a34a;
+  --focus-ring: 0 0 0 3px rgba(236, 72, 153, .25);
+}
+html[data-accent="dark"] { --pink: #7c3aed; --pink-dark: #6d28d9; --pink-soft: #ede9fe; --pink-ink: #5b21b6; --focus-ring: 0 0 0 3px rgba(124, 58, 237, .25); }
+html[data-accent="forest"] { --pink: #16a34a; --pink-dark: #15803d; --pink-soft: #dcfce7; --pink-ink: #166534; --focus-ring: 0 0 0 3px rgba(22, 163, 74, .25); }
+html[data-accent="ocean"] { --pink: #0284c7; --pink-dark: #0369a1; --pink-soft: #e0f2fe; --pink-ink: #075985; --focus-ring: 0 0 0 3px rgba(2, 132, 199, .25); }
+html[data-accent="sunset"] { --pink: #ea580c; --pink-dark: #c2410c; --pink-soft: #ffedd5; --pink-ink: #9a3412; --focus-ring: 0 0 0 3px rgba(234, 88, 12, .25); }
+html[data-accent="christmas"] { --pink: #dc2626; --pink-dark: #b91c1c; --pink-soft: #fee2e2; --pink-ink: #991b1b; --focus-ring: 0 0 0 3px rgba(220, 38, 38, .25); }
+html.dark {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-2: #16213a;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: #334155;
+  --pink-soft: #3b1d33;
+  --pink-ink: #f9a8d4;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .35);
+}
+html.dark[data-accent="dark"] { --pink-soft: #2e1065; --pink-ink: #c4b5fd; }
+html.dark[data-accent="forest"] { --pink-soft: #052e16; --pink-ink: #86efac; }
+html.dark[data-accent="ocean"] { --pink-soft: #082f49; --pink-ink: #7dd3fc; }
+html.dark[data-accent="sunset"] { --pink-soft: #431407; --pink-ink: #fdba74; }
+html.dark[data-accent="christmas"] { --pink-soft: #450a0a; --pink-ink: #fca5a5; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: clamp(13.5px, calc(100vw / 25), 19px); }
+body {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  -webkit-tap-highlight-color: transparent;
+  min-height: 100vh;
+}
+h1, h2, h3, .brand-name { font-family: "Space Grotesk", Inter, sans-serif; }
+img { max-width: 100%; display: block; }
+a { color: var(--pink); text-decoration: none; }
+button { font-family: inherit; cursor: pointer; }
+input, textarea, select { font-family: inherit; font-size: 1rem; color: var(--text); }
+.hidden { display: none !important; }
+.note { color: var(--muted); font-size: .86rem; }
+.link { color: var(--pink); font-weight: 600; }
+
+/* Loading screen */
+.boot-loader {
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  transition: opacity .45s ease;
+}
+.boot-loader.boot-done { opacity: 0; pointer-events: none; }
+.boot-logo { width: 96px; height: 96px; border-radius: 22px; object-fit: cover; }
+.boot-name { font-family: "Space Grotesk", sans-serif; font-size: 1.5rem; font-weight: 700; }
+.boot-bar { width: 180px; height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.boot-fill { display: block; height: 100%; width: 0; background: var(--pink); border-radius: 99px; transition: width .3s ease; }
+.boot-err { color: var(--red); font-size: .85rem; max-width: 320px; text-align: center; padding: 0 16px; }
+
+/* Maintenance screen */
+.maintenance-screen {
+  position: fixed; inset: 0; z-index: 90;
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 24px; text-align: center;
+}
+.maintenance-logo { width: 88px; height: 88px; border-radius: 20px; object-fit: cover; }
+.maintenance-screen h1 { font-size: 1.5rem; }
+.maintenance-timer { font-size: 1.1rem; font-weight: 600; color: var(--pink); }
+.maintenance-timer.checking { color: var(--muted); }
+.lofi { margin-top: 8px; width: min(340px, 100%); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 14px; }
+.lofi h2 { font-size: 1rem; margin-bottom: 10px; }
+.lofi-row { display: flex; align-items: center; gap: 10px; }
+.lofi-btn {
+  width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+  border: 1px solid var(--pink); background: var(--pink); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.lofi-btn:active { transform: scale(.94); }
+.lofi-track { flex: 1; min-width: 0; text-align: left; font-size: .9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Header */
+.app-header {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner { max-width: 860px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+.brand-link { display: flex; align-items: center; gap: 8px; color: var(--text); min-width: 0; }
+.brand-tile { width: 38px; height: 38px; border-radius: 11px; overflow: hidden; flex-shrink: 0; background: #fff; display: flex; align-items: center; justify-content: center; }
+.brand-tile img { width: 100%; height: 100%; object-fit: cover; }
+.brand-name { font-size: 1.15rem; font-weight: 700; white-space: nowrap; }
+.brand-icon { color: var(--pink); display: flex; align-items: center; flex-shrink: 0; }
+.header-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.icon-btn:active { transform: scale(.94); }
+.lang-seg { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.lang-seg button { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: .85rem; padding: 8px 10px; }
+.lang-seg button.on { background: var(--pink); color: #fff; }
+.menu-btn { display: none; }
+
+/* Nav (desktop side links under the header; bottom bar on phones) */
+.main-nav { max-width: 860px; margin: 0 auto; padding: 0 16px; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.main-nav::-webkit-scrollbar { display: none; }
+.main-nav a {
+  color: var(--muted); font-weight: 600; font-size: .9rem; padding: 9px 12px; white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+.main-nav a.on { color: var(--pink); border-bottom-color: var(--pink); }
+
+/* Layout */
+.page { max-width: 860px; margin: 0 auto; padding: 16px 16px 120px; }
+.view { display: none; }
+.view.active { display: block; animation: viewIn .22s ease; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.view-head { margin-bottom: 14px; }
+.view-head h1 { font-size: 1.45rem; line-height: 1.25; }
+.view-desc { color: var(--muted); margin-top: 4px; font-size: .95rem; }
+.section { margin-top: 22px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.section-head h2 { font-size: 1.05rem; }
+.hairline { border: 0; border-top: 1px solid var(--border); margin: 22px 0; }
+
+/* Shared components */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow);
+}
+.card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+.card p { color: var(--muted); font-size: .92rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text);
+  font-weight: 600; font-size: .95rem; padding: 11px 18px;
+  transition: transform .08s ease, background .15s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--pink); border-color: var(--pink); color: #fff; }
+.btn-primary:active { background: var(--pink-dark); }
+.btn-ghost { background: transparent; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-block { width: 100%; }
+.btn:focus-visible, .icon-btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.field { margin-bottom: 12px; }
+.field label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 5px; }
+.field .input, .input {
+  width: 100%; border: 1px solid var(--border); border-radius: 11px;
+  background: var(--surface); padding: 11px 12px;
+}
+.input:focus { outline: none; border-color: var(--pink); box-shadow: var(--focus-ring); }
+textarea.input { min-height: 96px; resize: vertical; }
+.row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 0; border-bottom: 1px solid var(--border);
+}
+.row:last-child { border-bottom: 0; }
+.row .row-val { margin-left: auto; font-weight: 600; text-align: right; }
+.row-icon { width: 28px; height: 28px; border-radius: 9px; background: var(--pink-soft); color: var(--pink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .78rem; font-weight: 700; padding: 3px 9px; border-radius: 99px;
+  background: var(--pink-soft); color: var(--pink-ink);
+  border: 1px solid var(--border); white-space: nowrap;
+}
+.badge.green { background: #dcfce7; color: #166534; }
+html.dark .badge.green { background: #052e16; color: #86efac; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 600; color: var(--muted); }
+.toolbar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar-row .spacer { flex: 1; }
+
+/* Toast */
+.toast-wrap { position: fixed; left: 50%; transform: translateX(-50%); bottom: 88px; z-index: 95; display: flex; flex-direction: column; gap: 8px; align-items: center; width: min(420px, calc(100% - 32px)); pointer-events: none; }
+.toast {
+  background: var(--text); color: var(--bg);
+  padding: 11px 16px; border-radius: 12px; font-size: .92rem; font-weight: 600;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .25); animation: toastIn .2s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Home */
+.hero { display: flex; gap: 14px; align-items: flex-start; }
+.hero-logo { width: 64px; height: 64px; border-radius: 16px; overflow: hidden; flex-shrink: 0; background: #fff; }
+.hero-logo img { width: 100%; height: 100%; object-fit: cover; }
+.hero h1 { font-size: 1.4rem; line-height: 1.25; }
+.hero p { color: var(--muted); font-size: .92rem; margin-top: 2px; }
+.quote-card { border-left: 3px solid var(--pink); }
+.quote-card blockquote { font-size: 1.05rem; font-weight: 600; line-height: 1.45; }
+.quote-card cite { display: block; margin-top: 6px; color: var(--muted); font-style: normal; font-size: .88rem; }
+.start-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.start-card { display: flex; flex-direction: column; gap: 6px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; color: var(--text); }
+.start-card:active { transform: scale(.98); }
+.start-card .sc-ico { width: 40px; height: 40px; border-radius: 12px; background: var(--pink-soft); color: var(--pink); display: flex; align-items: center; justify-content: center; }
+.start-card strong { font-size: 1rem; font-family: "Space Grotesk", sans-serif; }
+.start-card span { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.stat { text-align: center; padding: 14px 6px; }
+.stat-num { font-family: "Space Grotesk", sans-serif; font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+.stat-label { color: var(--muted); font-size: .82rem; margin-top: 2px; }
+.flame { color: var(--muted); display: inline-flex; vertical-align: -3px; }
+.flame.hot { color: #f97316; animation: flameGlow 1.6s ease-in-out infinite; }
+@keyframes flameGlow { 0%, 100% { filter: drop-shadow(0 0 1px rgba(249, 115, 22, .4)); } 50% { filter: drop-shadow(0 0 6px rgba(249, 115, 22, .8)); } }
+.xp-bar { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; margin-top: 8px; }
+.xp-bar i { display: block; height: 100%; background: var(--pink); border-radius: 99px; transition: width .4s ease; }
+.mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.mood-btn {
+  border: 1px solid var(--border); background: var(--surface); border-radius: 12px;
+  padding: 10px 2px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: var(--text); font-size: .8rem; font-weight: 600;
+}
+.mood-btn:active { transform: scale(.96); background: var(--pink-soft); }
+.mood-btn .mood-ico { color: var(--pink); display: flex; }
+
+/* Focus + Meditate timers */
+.timer-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0 4px; }
+.ring-wrap { position: relative; width: 240px; height: 240px; margin: 0 auto; }
+.ring { width: 240px; height: 240px; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: var(--border); stroke-width: 10; }
+.ring-fg { fill: none; stroke: var(--pink); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 653.45; stroke-dashoffset: 653.45; transition: stroke-dashoffset .3s linear; }
+.focus-time { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.focus-time .timer-time { font-family: "Space Grotesk", sans-serif; font-size: 2.6rem; font-weight: 700; line-height: 1; }
+.focus-time .timer-label { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+.timer-presets { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 16px; }
+.preset-btn {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 99px; padding: 8px 16px; font-weight: 600; font-size: .9rem;
+}
+.preset-btn.on { background: var(--pink); border-color: var(--pink); color: #fff; }
+.timer-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
+.done-card { text-align: center; position: relative; overflow: hidden; }
+.done-card h3 { font-size: 1.25rem; }
+.xp-line { font-weight: 700; color: var(--pink); margin-top: 4px; }
+.confetti-piece {
+  position: absolute; top: -8px; width: 8px; height: 12px; border-radius: 2px; z-index: 2;
+  animation: confettiFall 1.6s ease-in forwards; pointer-events: none;
+}
+@keyframes confettiFall { to { transform: translateY(220px) rotate(540deg); opacity: 0; } }
+
+/* Breathing */
+.breath-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0 4px; }
+.breath-stage { position: relative; width: 240px; height: 240px; display: flex; align-items: center; justify-content: center; }
+.breath-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--pink); opacity: .35; }
+.breath-ring.r2 { inset: 18px; opacity: .22; }
+.breath-circle {
+  width: 150px; height: 150px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--pink-soft), var(--pink));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #fff; text-align: center;
+  transition: transform .9s ease-in-out; will-change: transform;
+}
+.breath-circle .breath-label { font-weight: 700; font-size: 1.05rem; }
+.breath-circle .breath-time { font-family: "Space Grotesk", sans-serif; font-size: 1.9rem; font-weight: 700; line-height: 1; }
+.seg { display: flex; border: 1px solid var(--border); border-radius: 11px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; color: var(--muted); font-weight: 600; font-size: .9rem; padding: 9px 14px; }
+.seg button.on { background: var(--pink); color: #fff; }
+
+/* Music */
+.track-list { display: flex; flex-direction: column; }
+.track { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.track:last-child { border-bottom: 0; }
+.track-art { width: 46px; height: 46px; border-radius: 12px; background: var(--pink-soft); color: var(--pink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.track-meta { flex: 1; min-width: 0; }
+.track-meta strong { display: block; font-size: .98rem; }
+.track-meta span { display: block; color: var(--muted); font-size: .85rem; }
+.track-meta .track-license { font-size: .78rem; line-height: 1.4; margin-top: 2px; }
+.track-link { font-weight: 700; font-size: .78rem; }
+.track-play { border-radius: 50%; width: 42px; height: 42px; }
+.track.playing .track-art { background: var(--pink); color: #fff; }
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; }
+.eq i { width: 3px; background: currentColor; border-radius: 2px; animation: eqBounce 0.9s ease-in-out infinite; }
+.eq i:nth-child(1) { height: 8px; }
+.eq i:nth-child(2) { height: 16px; animation-delay: .2s; }
+.eq i:nth-child(3) { height: 11px; animation-delay: .4s; }
+@keyframes eqBounce { 0%, 100% { transform: scaleY(.5); } 50% { transform: scaleY(1); } }
+
+/* Support */
+.ground-step { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.ground-step:last-child { border-bottom: 0; }
+.ground-num { width: 30px; height: 30px; border-radius: 50%; background: var(--pink); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: .9rem; }
+.ground-step strong { display: block; font-size: .95rem; }
+.ground-step p { color: var(--muted); font-size: .88rem; }
+.kind-word { font-size: 1.05rem; font-weight: 600; line-height: 1.5; }
+
+/* Settings */
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-card {
+  border: 1px solid var(--border); background: var(--surface); border-radius: 12px;
+  padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  color: var(--text); position: relative;
+}
+.theme-card.on { border-color: var(--pink); box-shadow: var(--focus-ring); }
+.theme-swatch i { display: block; width: 34px; height: 34px; border-radius: 50%; }
+.theme-name { font-weight: 700; font-size: .88rem; }
+.theme-note { color: var(--muted); font-size: .78rem; }
+.theme-lock { position: absolute; top: 6px; right: 6px; color: var(--muted); display: flex; }
+
+/* Coffee */
+.qr-wrap { text-align: center; }
+.qr-wrap img { width: min(240px, 70%); margin: 10px auto; border-radius: 12px; border: 1px solid var(--border); }
+.qr-name { font-weight: 700; }
+.coffee-preview { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-top: 10px; }
+.brewing { text-align: center; padding: 18px 0; }
+.brewing-cup { color: var(--pink); display: inline-flex; animation: brewBob 1s ease-in-out infinite; }
+@keyframes brewBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.brewing p { margin-top: 8px; font-weight: 600; }
+.thanks { text-align: center; padding: 10px 0; }
+.thanks-circle {
+  width: 72px; height: 72px; border-radius: 50%; background: var(--pink); color: #fff;
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;
+  animation: thanksPop .35s ease;
+}
+@keyframes thanksPop { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.thanks h3 { font-size: 1.2rem; }
+
+/* Terms gate + modals */
+.terms-gate {
+  position: fixed; inset: 0; z-index: 70; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  overflow-y: auto;
+}
+.terms-card { max-width: 520px; width: 100%; text-align: center; }
+.terms-logo { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; margin: 0 auto 12px; }
+.terms-card h2 { font-size: 1.4rem; margin-bottom: 8px; }
+.terms-card ul { text-align: left; margin: 14px auto; max-width: 420px; padding-left: 20px; color: var(--muted); }
+.terms-card li { margin-bottom: 6px; }
+.terms-btns { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.modal {
+  position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, .55);
+  display: flex; align-items: flex-end; justify-content: center; padding: 16px;
+}
+.modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: min(520px, 100%); max-height: 82vh; overflow-y: auto; }
+.modal-card h2 { font-size: 1.2rem; margin-bottom: 10px; }
+.modal-card ul { padding-left: 20px; color: var(--muted); }
+.modal-card li { margin-bottom: 6px; }
+.wn-ver { font-weight: 700; color: var(--text); margin-top: 12px; }
+
+/* Terms / cookies docs */
+.doc { line-height: 1.65; }
+.doc h2 { font-size: 1.15rem; margin: 18px 0 6px; }
+.doc p, .doc li { color: var(--muted); }
+.doc ul { padding-left: 20px; }
+.doc li { margin-bottom: 4px; }
+
+/* Footer */
+.app-footer { border-top: 1px solid var(--border); margin-top: 28px; padding-top: 18px; }
+.footer-block { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.footer-logo-row { display: flex; align-items: center; gap: 8px; }
+.footer-logo { width: 30px; height: 30px; border-radius: 8px; overflow: hidden; background: #fff; flex-shrink: 0; }
+.footer-logo img { width: 100%; height: 100%; object-fit: cover; }
+.hez-tile { width: 30px; height: 30px; border-radius: 8px; background: #fff; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+.hez-tile img { width: 100%; height: 100%; object-fit: contain; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: .88rem; }
+.footer-links a { color: var(--muted); font-weight: 600; }
+.footer-version { color: var(--muted); font-size: .82rem; margin-top: 10px; }
+
+@media (min-width: 768px) {
+  .page { padding: 24px 24px 120px; }
+  .start-grid { grid-template-columns: repeat(4, 1fr); }
+  .theme-grid { grid-template-columns: repeat(6, 1fr); }
+  .modal { align-items: center; }
+}
+@media (max-width: 767px) {
+  .menu-btn { display: inline-flex; }
+  .main-nav {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-direction: column; padding: 6px 12px 10px; overflow: visible;
+  }
+  .main-nav.open { display: flex; }
+  .main-nav a { border-bottom: 0; padding: 10px 6px; border-left: 3px solid transparent; }
+  .main-nav a.on { border-left-color: var(--pink); }
+  .app-header { position: relative; }
+  .brand-name { font-size: 1.05rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="boot-loader" id="bootLoader" aria-hidden="true">
+  <img class="boot-logo" src="logo-pink-tile.png" alt="">
+  <div class="boot-name">NES:Focus</div>
+  <div class="boot-bar"><div class="boot-fill" id="bootBarFill"></div></div>
+  <p class="boot-err hidden" id="bootError"></p>
+</div>
+
+<div class="maintenance-screen hidden" id="maintenanceScreen">
+  <img class="maintenance-logo" src="logo-pink.png" alt="">
+  <h1 data-i18n="Under maintenance">Under maintenance</h1>
+  <p class="note" data-i18n="We're updating NES:Focus. We'll be back soon.">We're updating NES:Focus. We'll be back soon.</p>
+  <p class="maintenance-timer" id="maintenanceTimer">Back in about 10:00</p>
+  <div class="lofi">
+    <h2 data-i18n="Lofi while you wait">Lofi while you wait</h2>
+    <div class="lofi-row">
+      <button class="lofi-btn" id="lofiPlayBtn" type="button" aria-label="Play lofi">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+      </button>
+      <span class="lofi-track" id="lofiTrackName">Tokyo Lofi · ZephiraMusic</span>
+      <button class="lofi-btn" id="lofiNextBtn" type="button" aria-label="Next track">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5v13l8-6.5z"/><path d="M17 5v14"/></svg>
+      </button>
+    </div>
+  </div>
+  <audio id="lofiAudio" preload="none"></audio>
+</div>
+
+<header class="app-header">
+  <div class="header-inner">
+    <a class="brand-link" href="#home">
+      <span class="brand-tile"><img src="logo-pink.png" alt="NES:Focus logo"></span>
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c1.6 2.6 1.6 5.2 0 7.8C10.4 9.2 10.4 6.6 12 4z"/><path d="M8.4 7.6C7 9.8 7 12.4 8.4 14.4 10 12.4 10 9.8 8.4 7.6z"/><path d="M15.6 7.6C17 9.8 17 12.4 15.6 14.4 14 12.4 14 9.8 15.6 7.6z"/><path d="M4 16.5c2.2 2.4 5 3.5 8 3.5s5.8-1.1 8-3.5"/></svg></span>
+      <span class="brand-name">NES:Focus</span>
+    </a>
+    <div class="header-actions">
+      <div class="lang-seg" id="langSeg" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">EN</button>
+        <button type="button" data-lang="my">MY</button>
+      </div>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">
+        <svg id="themeIconMoon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 0 1 10.5 4 8.5 8.5 0 1 0 20 13.5z"/></svg>
+        <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="main-nav" id="mainNav" aria-label="Main">
+    <a href="#home" data-nav="home" class="on" data-i18n="Home">Home</a>
+    <a href="#focus" data-nav="focus" data-i18n="Focus">Focus</a>
+    <a href="#meditate" data-nav="meditate" data-i18n="Meditation">Meditation</a>
+    <a href="#breathe" data-nav="breathe" data-i18n="Breathe">Breathe</a>
+    <a href="#music" data-nav="music" data-i18n="Music">Music</a>
+    <a href="#support" data-nav="support" data-i18n="Support">Support</a>
+    <a href="#account" data-nav="account" data-i18n="Account">Account</a>
+    <a href="#settings" data-nav="settings" data-i18n="Settings">Settings</a>
+  </nav>
+</header>
+
+<main class="page">
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="card hero">
+      <span class="hero-logo"><img src="logo-pink-tile.png" alt=""></span>
+      <div>
+        <h1>NES:Focus</h1>
+        <p data-i18n="Focus, breathe, calm down.">Focus, breathe, calm down.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="card quote-card">
+        <p class="note" data-i18n="Today's motivation">Today's motivation</p>
+        <blockquote id="homeQuote"></blockquote>
+        <cite id="homeQuoteBy"></cite>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head"><h2 data-i18n="Start a session">Start a session</h2></div>
+      <div class="start-grid">
+        <a class="start-card" href="#focus">
+          <span class="sc-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.5 1.5M9 2.5h6"/></svg></span>
+          <strong data-i18n="Focus timer">Focus timer</strong>
+          <span data-i18n="Pomodoro sessions, 15 to 60 minutes.">Pomodoro sessions, 15 to 60 minutes.</span>
+        </a>
+        <a class="start-card" href="#meditate">
+          <span class="sc-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c1.6 2.6 1.6 5.2 0 7.8C10.4 9.2 10.4 6.6 12 4z"/><path d="M8.4 7.6C7 9.8 7 12.4 8.4 14.4 10 12.4 10 9.8 8.4 7.6z"/><path d="M15.6 7.6C17 9.8 17 12.4 15.6 14.4 14 12.4 14 9.8 15.6 7.6z"/><path d="M4 16.5c2.2 2.4 5 3.5 8 3.5s5.8-1.1 8-3.5"/></svg></span>
+          <strong data-i18n="Meditation">Meditation</strong>
+          <span data-i18n="Calm timed sessions, 5 to 20 minutes.">Calm timed sessions, 5 to 20 minutes.</span>
+        </a>
+        <a class="start-card" href="#breathe">
+          <span class="sc-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>
+          <strong data-i18n="Take a breath">Take a breath</strong>
+          <span data-i18n="Guided breathing, 4-4-4 or 4-7-8.">Guided breathing, 4-4-4 or 4-7-8.</span>
+        </a>
+        <a class="start-card" href="#music">
+          <span class="sc-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+          <strong data-i18n="Calm songs">Calm songs</strong>
+          <span data-i18n="Free lofi and ambient sounds.">Free lofi and ambient sounds.</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="card">
+        <div class="row"><span data-i18n="Your progress">Your progress</span><a class="link" href="#account" data-i18n="See account">See account</a></div>
+        <div class="row"><span id="homeUserName" class="pill">Guest account</span><span class="row-val"><span id="homeXp">0</span> XP</span></div>
+        <div class="row"><span data-i18n="Player level">Player level</span><span class="row-val"><span id="homeLevel">1</span> · <span id="homeXpInto">0</span>/<span id="homeXpNeed">100</span> XP <span data-i18n="to next level">to next level</span></span></div>
+        <div class="xp-bar"><i id="homeXpBar" style="width: 0%"></i></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="stat-grid">
+        <div class="card stat"><div class="stat-num" id="homeSessionsToday">0</div><div class="stat-label" data-i18n="Sessions today">Sessions today</div></div>
+        <div class="card stat"><div class="stat-num" id="homeFocusToday">0 min</div><div class="stat-label" data-i18n="Focus time today">Focus time today</div></div>
+        <div class="card stat"><div class="stat-num"><span id="homeStreak">0</span> <span class="flame" id="homeFlame"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5s5.5 4.6 5.5 10a5.5 5.5 0 0 1-11 0c0-2 1-3.8 2.3-5 .3 1.2 1 2 2 2.4C11 7.6 11.4 4.8 12 2.5z"/></svg></span></div><div class="stat-label"><span data-i18n="Streak">Streak</span> · <span data-i18n="days">days</span></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="card">
+        <div class="section-head"><h2 data-i18n="Focus tip">Focus tip</h2></div>
+        <p id="homeTip"></p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="card">
+        <div class="section-head"><h2 data-i18n="How are you feeling?">How are you feeling?</h2><a class="link" href="#support" data-i18n="Mood and support">Mood and support</a></div>
+        <p class="note">Tap a mood to save a quick check-in.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOCUS -->
+  <section class="view" id="view-focus">
+    <div class="view-head">
+      <h1 data-i18n="Focus timer">Focus timer</h1>
+      <p class="view-desc" data-i18n="Pick a duration, start the timer, and stay with one thing until it ends.">Pick a duration, start the timer, and stay with one thing until it ends.</p>
+    </div>
+    <div class="card">
+      <div class="timer-wrap">
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 240 240" aria-hidden="true">
+            <circle class="ring-bg" cx="120" cy="120" r="104"></circle>
+            <circle class="ring-fg" id="focusRingFg" cx="120" cy="120" r="104"></circle>
+          </svg>
+          <div class="focus-time">
+            <span class="timer-time" id="focusTime">25:00</span>
+            <span class="timer-label" id="focusState">Ready</span>
+          </div>
+        </div>
+        <div class="timer-presets" id="focusPresets">
+          <button type="button" class="preset-btn" data-min="15">15 min</button>
+          <button type="button" class="preset-btn on" data-min="25">25 min</button>
+          <button type="button" class="preset-btn" data-min="45">45 min</button>
+          <button type="button" class="preset-btn" data-min="60">60 min</button>
+        </div>
+        <div class="toolbar-row" style="justify-content: center; margin-top: 14px;">
+          <input class="input" id="focusCustom" type="number" min="5" max="120" value="25" style="width: 110px;" data-i18n-ph="Custom minutes (5 to 120)" placeholder="Custom minutes (5 to 120)" aria-label="Custom minutes">
+          <button class="btn" id="focusCustomSet" type="button" data-i18n="Set">Set</button>
+        </div>
+        <div class="timer-actions">
+          <button class="btn btn-primary" id="focusStartBtn" type="button">Start focus</button>
+          <button class="btn" id="focusResetBtn" type="button" data-i18n="Reset">Reset</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card done-card hidden" id="focusDone">
+        <h3 data-i18n="Session complete">Session complete</h3>
+        <p data-i18n="Well done. Take a short break before the next one.">Well done. Take a short break before the next one.</p>
+        <p class="xp-line" id="focusDoneXp"></p>
+        <p class="xp-line" id="focusDoneLevel"></p>
+        <div class="toolbar-row" style="justify-content: center; margin-top: 14px;">
+          <button class="btn btn-primary" id="focusAgainBtn" type="button" data-i18n="Focus again">Focus again</button>
+          <button class="btn" id="focusMusicBtn" type="button" data-i18n="Listen to calm songs">Listen to calm songs</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="row"><span data-i18n="Sessions completed today">Sessions completed today</span><span class="row-val" id="focusTodayCount">0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEDITATE -->
+  <section class="view" id="view-meditate">
+    <div class="view-head">
+      <h1 data-i18n="Meditation">Meditation</h1>
+      <p class="view-desc" data-i18n="Sit comfortably, follow the circle as it grows and shrinks, and let the timer do the rest.">Sit comfortably, follow the circle as it grows and shrinks, and let the timer do the rest.</p>
+    </div>
+    <div class="card">
+      <div class="breath-wrap">
+        <div class="breath-stage">
+          <span class="breath-ring" aria-hidden="true"></span>
+          <span class="breath-ring r2" aria-hidden="true"></span>
+          <div class="breath-circle" id="medCircle">
+            <span class="breath-label" id="medCircleLabel">Breathe</span>
+            <span class="breath-time" id="medTime">10:00</span>
+          </div>
+        </div>
+        <p class="note" id="medState" style="margin-top: 10px;">Ready</p>
+        <div class="timer-presets" id="medPresets">
+          <button type="button" class="preset-btn" data-min="5">5 min</button>
+          <button type="button" class="preset-btn on" data-min="10">10 min</button>
+          <button type="button" class="preset-btn" data-min="15">15 min</button>
+          <button type="button" class="preset-btn" data-min="20">20 min</button>
+        </div>
+        <div class="timer-actions">
+          <button class="btn btn-primary" id="medStartBtn" type="button">Start meditation</button>
+          <button class="btn" id="medResetBtn" type="button" data-i18n="Reset">Reset</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card done-card hidden" id="medDone">
+        <h3 data-i18n="Meditation complete">Meditation complete</h3>
+        <p data-i18n="You gave your mind a quiet moment. That counts.">You gave your mind a quiet moment. That counts.</p>
+        <p class="xp-line" id="medDoneXp"></p>
+        <p class="xp-line" id="medDoneLevel"></p>
+        <div class="toolbar-row" style="justify-content: center; margin-top: 14px;">
+          <button class="btn btn-primary" id="medAgainBtn" type="button" data-i18n="Meditate again">Meditate again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BREATHE -->
+  <section class="view" id="view-breathe">
+    <div class="view-head">
+      <h1 data-i18n="Take a breath">Take a breath</h1>
+      <p class="view-desc" data-i18n="A short guided breathing exercise. Follow the circle: in, hold, out.">A short guided breathing exercise. Follow the circle: in, hold, out.</p>
+    </div>
+    <div class="card">
+      <div class="breath-wrap">
+        <div class="breath-stage">
+          <span class="breath-ring" aria-hidden="true"></span>
+          <span class="breath-ring r2" aria-hidden="true"></span>
+          <div class="breath-circle" id="brCircle">
+            <span class="breath-label" id="brLabel">Breathe</span>
+            <span class="breath-time" id="brTime">4</span>
+          </div>
+        </div>
+        <p class="note" id="brCycle" style="margin-top: 10px;">Cycle 1 of 5</p>
+        <p class="note" id="brDesc" style="margin-top: 2px;">Inhale 4 seconds, hold 4, exhale 4.</p>
+        <div class="toolbar-row" style="justify-content: center; margin-top: 14px;">
+          <div class="seg" id="brPattern" role="group" aria-label="Breathing pattern">
+            <button type="button" data-pattern="444" class="on">4-4-4</button>
+            <button type="button" data-pattern="478">4-7-8</button>
+          </div>
+        </div>
+        <div class="timer-actions">
+          <button class="btn btn-primary" id="brStartBtn" type="button">Start breathing</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card done-card hidden" id="brDone">
+        <h3 data-i18n="Done">Done</h3>
+        <p data-i18n="Done. Your mind is a little quieter now.">Done. Your mind is a little quieter now.</p>
+        <p class="xp-line" id="brDoneXp"></p>
+        <p class="xp-line" id="brDoneLevel"></p>
+        <div class="toolbar-row" style="justify-content: center; margin-top: 14px;">
+          <button class="btn btn-primary" id="brAgainBtn" type="button" data-i18n="Start breathing">Start breathing</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MUSIC -->
+  <section class="view" id="view-music">
+    <div class="view-head">
+      <h1 data-i18n="Calm songs">Calm songs</h1>
+      <p class="view-desc" data-i18n="Free lofi tracks and ambient sounds made in your browser. Play one while you focus or rest.">Free lofi tracks and ambient sounds made in your browser. Play one while you focus or rest.</p>
+    </div>
+    <div class="card">
+      <div class="track-list" id="musicList"></div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <h3 data-i18n="Play your own calm music">Play your own calm music</h3>
+        <p data-i18n="Choose an audio file from your device. It plays in this app only and is never uploaded.">Choose an audio file from your device. It plays in this app only and is never uploaded.</p>
+        <div class="toolbar-row" style="margin-top: 12px;">
+          <button class="btn" id="localPickBtn" type="button" data-i18n="Choose an audio file">Choose an audio file</button>
+          <span class="note" id="localFileName">No file chosen</span>
+        </div>
+        <input type="file" id="localFile" accept="audio/*" class="hidden" aria-label="Choose an audio file">
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPORT -->
+  <section class="view" id="view-support">
+    <div class="view-head">
+      <h1 data-i18n="Mood and support">Mood and support</h1>
+      <p class="view-desc" data-i18n="Check in with how you feel, ground yourself, and find a kind word when you need one.">Check in with how you feel, ground yourself, and find a kind word when you need one.</p>
+    </div>
+    <div class="section">
+      <div class="card">
+        <h3 data-i18n="How are you feeling today?">How are you feeling today?</h3>
+        <div class="mood-grid" id="moodGrid" style="margin-top: 12px;">
+          <button type="button" class="mood-btn" data-mood="great"><span class="mood-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/></svg></span><span data-i18n="Great">Great</span></button>
+          <button type="button" class="mood-btn" data-mood="good"><span class="mood-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c1 .9 2.2 1.4 3.5 1.4s2.5-.5 3.5-1.4"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/></svg></span><span data-i18n="Good">Good</span></button>
+          <button type="button" class="mood-btn" data-mood="okay"><span class="mood-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5h7"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/></svg></span><span data-i18n="Okay">Okay</span></button>
+          <button type="button" class="mood-btn" data-mood="low"><span class="mood-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5c1-.9 2.2-1.4 3.5-1.4s2.5.5 3.5 1.4"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/></svg></span><span data-i18n="Low">Low</span></button>
+          <button type="button" class="mood-btn" data-mood="anxious"><span class="mood-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1-1 2-1 3.5 0s2.5 1 3.5 0"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/></svg></span><span data-i18n="Anxious">Anxious</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="section-head"><h2 data-i18n="Recent check-ins">Recent check-ins</h2></div>
+        <div id="moodHistory"><p class="note" data-i18n="No check-ins yet.">No check-ins yet.</p></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="section-head"><h2>5-4-3-2-1</h2></div>
+        <div class="ground-step"><span class="ground-num">5</span><div><strong data-i18n="Name 5 things you can see">Name 5 things you can see</strong><p data-i18n="Look around slowly and name five things, out loud or in your head.">Look around slowly and name five things, out loud or in your head.</p></div></div>
+        <div class="ground-step"><span class="ground-num">4</span><div><strong data-i18n="Name 4 things you can touch">Name 4 things you can touch</strong><p data-i18n="Feel the chair, your clothes, the table, the floor. Notice the texture.">Feel the chair, your clothes, the table, the floor. Notice the texture.</p></div></div>
+        <div class="ground-step"><span class="ground-num">3</span><div><strong data-i18n="Name 3 things you can hear">Name 3 things you can hear</strong><p data-i18n="A fan, birds, traffic, your own breathing. Just listen for a moment.">A fan, birds, traffic, your own breathing. Just listen for a moment.</p></div></div>
+        <div class="ground-step"><span class="ground-num">2</span><div><strong data-i18n="Name 2 things you can smell">Name 2 things you can smell</strong><p data-i18n="Coffee, soap, fresh air, the room around you.">Coffee, soap, fresh air, the room around you.</p></div></div>
+        <div class="ground-step"><span class="ground-num">1</span><div><strong data-i18n="Name 1 thing you can taste">Name 1 thing you can taste</strong><p data-i18n="Water, tea, or just the taste in your mouth right now.">Water, tea, or just the taste in your mouth right now.</p></div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="section-head"><h2 data-i18n="A kind word">A kind word</h2></div>
+        <p class="kind-word" id="kindWord"></p>
+        <div class="toolbar-row" style="margin-top: 12px;">
+          <button class="btn btn-ghost" id="anotherKind" type="button" data-i18n="Another one">Another one</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <h3 data-i18n="If things feel heavy">If things feel heavy</h3>
+        <p data-i18n="This app is a calm space, not a doctor. If you are struggling or in crisis, please reach out to a local professional, a counsellor, or someone you trust. You do not have to carry it alone.">This app is a calm space, not a doctor. If you are struggling or in crisis, please reach out to a local professional, a counsellor, or someone you trust. You do not have to carry it alone.</p>
+        <div class="toolbar-row" style="margin-top: 12px;">
+          <button class="btn" id="supportEmailBtn" type="button" data-i18n="Email">Email</button>
+          <a class="btn btn-ghost" href="#contact" data-i18n="Contact us">Contact us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section class="view" id="view-account">
+    <div class="view-head">
+      <h1 data-i18n="Account">Account</h1>
+      <p class="view-desc" data-i18n="Your sessions, moods, streak and XP live in your account on this device.">Your sessions, moods, streak and XP live in your account on this device.</p>
+    </div>
+    <div class="card">
+      <div class="row"><span id="accName">Guest account</span><span class="row-val"><span data-i18n="Player level">Player level</span> <span id="accLevel">1</span></span></div>
+      <div class="row"><span>XP</span><span class="row-val" id="accXp">0</span></div>
+      <div class="row"><span data-i18n="Sessions">Sessions</span><span class="row-val" id="accSessions">0</span></div>
+      <div class="row"><span data-i18n="Focus time">Focus time</span><span class="row-val" id="accFocusTime">0 min</span></div>
+      <div class="row"><span data-i18n="Streak">Streak</span><span class="row-val"><span id="accStreak">0</span> <span data-i18n="days">days</span></span></div>
+      <div class="row"><span data-i18n="Best streak">Best streak</span><span class="row-val"><span id="accBestStreak">0</span> <span data-i18n="days">days</span></span></div>
+      <p class="note hidden" id="accGuestNote" style="margin-top: 10px;" data-i18n="You are using NES:Focus as a guest. Create an account to keep your sessions and streak on this device.">You are using NES:Focus as a guest. Create an account to keep your sessions and streak on this device.</p>
+      <div class="toolbar-row" style="margin-top: 12px;">
+        <button class="btn btn-ghost hidden" id="accSignOutBtn" type="button" data-i18n="Sign out">Sign out</button>
+      </div>
+    </div>
+    <div class="section" id="accFormWrap">
+      <div class="card">
+        <div class="section-head"><h2 id="accModeText">Create account</h2><button class="link" id="accModeToggle" type="button" style="border: 0; background: none; font-weight: 600; color: var(--pink);" data-i18n="I have an account">I have an account</button></div>
+        <div class="field" id="accNameRow">
+          <label for="accNameInput" data-i18n="Your name">Your name</label>
+          <input class="input" id="accNameInput" type="text" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="accContactInput" data-i18n="Phone or email">Phone or email</label>
+          <input class="input" id="accContactInput" type="text" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="accPassInput" data-i18n="Password">Password</label>
+          <input class="input" id="accPassInput" type="password" autocomplete="new-password">
+        </div>
+        <p class="note" data-i18n="Your password is stored only as a scrambled hash on this device. It is never saved or shown.">Your password is stored only as a scrambled hash on this device. It is never saved or shown.</p>
+        <button class="btn btn-primary btn-block" id="accSubmitBtn" type="button" style="margin-top: 12px;" data-i18n="Create account">Create account</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="section-head"><h2 data-i18n="Recent sessions">Recent sessions</h2></div>
+        <div id="accSessionsList"><p class="note" data-i18n="No sessions yet.">No sessions yet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="view-settings">
+    <div class="view-head">
+      <h1 data-i18n="Settings">Settings</h1>
+      <p class="view-desc" data-i18n="App themes, patch notes, and clearing your data.">App themes, patch notes, and clearing your data.</p>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="section-head"><h2 data-i18n="App theme">App theme</h2><span class="badge"><span data-i18n="Your XP">Your XP</span>: <span id="settingsXp">0</span></span></div>
+        <p class="note" data-i18n="Change the accent colour of the whole app. Locked themes cost XP.">Change the accent colour of the whole app. Locked themes cost XP.</p>
+        <div class="theme-grid" id="themeGrid" style="margin-top: 12px;"></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="section-head"><h2 data-i18n="Patch Notes">Patch Notes</h2></div>
+        <a class="btn" href="#patchnotes" data-i18n="Open patch notes">Open patch notes</a>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <h3 data-i18n="Your data stays on this device">Your data stays on this device</h3>
+        <p data-i18n="Sessions, moods and coffee records are saved in this browser only. Nothing is sent to a server.">Sessions, moods and coffee records are saved in this browser only. Nothing is sent to a server.</p>
+        <hr class="hairline">
+        <h3 data-i18n="Clear all data">Clear all data</h3>
+        <p data-i18n="Delete every session, mood, account and coffee record from this device. This cannot be undone.">Delete every session, mood, account and coffee record from this device. This cannot be undone.</p>
+        <button class="btn btn-danger" id="clearDataBtn" type="button" style="margin-top: 12px;" data-i18n="Clear data">Clear data</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <h3 data-i18n="About">About</h3>
+        <p class="note" data-i18n="NES:Focus runs fully in your browser. Your sessions stay on your device.">NES:Focus runs fully in your browser. Your sessions stay on your device.</p>
+        <p class="note" id="settingsVersion"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TERMS -->
+  <section class="view" id="view-terms">
+    <div class="view-head"><h1 data-i18n="Terms and Conditions">Terms and Conditions</h1></div>
+    <div class="card doc">
+      <p>Last updated: 10 December 2026. NES:Focus is a focus and mindfulness app provided by HEZ Lab.</p>
+      <h2>1. What the app does</h2>
+      <p>NES:Focus provides focus timers, meditation timers, guided breathing exercises, a calm songs library, mood check-ins, and a grounding exercise. The app is a wellness tool, not a medical device and not a substitute for professional care.</p>
+      <h2>2. Your data stays on your device</h2>
+      <p>Your account, sessions, moods, streak, XP, and coffee records are stored only in your browser on your device, in local storage and IndexedDB. Nothing is sent to a server by this app. If you clear your browser data, your records are gone.</p>
+      <h2>3. Your account</h2>
+      <p>You may use the app as a guest or create an account with a name, phone or email, and password. Your password is stored only as a one-way hash on your device. It is never saved in readable form and never shown. You are responsible for keeping your device safe.</p>
+      <h2>4. Calm songs</h2>
+      <p>Music tracks are streamed from free sources, including Pixabay Music under the Pixabay Content License, and played in your browser. Ambient sounds are generated in your browser with Web Audio. Files you choose from your device play only in this app and are never uploaded.</p>
+      <h2>5. Health and safety</h2>
+      <p>This app is a calm space, not a doctor. If you are struggling or in crisis, please reach out to a local professional, a counsellor, or someone you trust. Do not use the app while driving or doing anything that needs your full attention.</p>
+      <h2>6. Donations</h2>
+      <p>Buying the creator a cup of coffee is voluntary. Payment happens through KBZPay, and any screenshot you attach is saved only on your device. Nothing is sent to a server.</p>
+      <h2>7. Availability</h2>
+      <p>The app is provided as is, without warranties of any kind. We may update, change, or pause the app at any time, and will show a maintenance screen while updates are applied.</p>
+      <h2>8. Contact</h2>
+      <p>Questions: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a> or through the Contact us page.</p>
+    </div>
+  </section>
+
+  <!-- COOKIES -->
+  <section class="view" id="view-cookies">
+    <div class="view-head"><h1 data-i18n="Cookie Policy">Cookie Policy</h1></div>
+    <div class="card doc">
+      <p>Last updated: 10 December 2026.</p>
+      <h2>What we store</h2>
+      <p>NES:Focus stores your settings, language and theme choice, terms acceptance, account, sessions, moods, streak, XP, and coffee records in your browser using localStorage and IndexedDB. These are first-party storage on your device only.</p>
+      <h2>No tracking cookies</h2>
+      <p>The app sets no third-party tracking cookies and sends no analytics. Music is streamed from the Pixabay CDN when you play a track, and the Pixabay service may apply its own terms to that request.</p>
+      <h2>Clearing your data</h2>
+      <p>You can delete everything the app stored from Settings, Clear all data, or by clearing your browser storage for this site.</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="view" id="view-contact">
+    <div class="view-head">
+      <h1 data-i18n="Contact us">Contact us</h1>
+      <p class="view-desc" data-i18n="Ask us anything, we will get back to you.">Ask us anything, we will get back to you.</p>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label for="contactName" data-i18n="Your name (optional)">Your name (optional)</label>
+        <input class="input" id="contactName" type="text" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="contactQuestion" data-i18n="Your question">Your question</label>
+        <textarea class="input" id="contactQuestion" data-i18n-ph="Write your question here" placeholder="Write your question here"></textarea>
+      </div>
+      <button class="btn btn-primary" id="contactSendBtn" type="button" data-i18n="Send">Send</button>
+      <p class="note" style="margin-top: 10px;" data-i18n="Your question opens in Telegram. Nothing is sent from this app.">Your question opens in Telegram. Nothing is sent from this app.</p>
+      <hr class="hairline">
+      <div class="toolbar-row">
+        <a class="btn" href="https://t.me/henzofflimits" target="_blank" rel="noopener" data-i18n="Message us on Telegram">Message us on Telegram</a>
+        <a class="btn btn-ghost" href="mailto:hezlabdev@gmail.com" data-i18n="Email us">Email us</a>
+      </div>
+      <p class="note" style="margin-top: 10px;"><span data-i18n="Email">Email</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
+    </div>
+  </section>
+
+  <!-- COFFEE -->
+  <section class="view" id="view-coffee">
+    <div class="view-head">
+      <h1 data-i18n="Buy the creator a cup of coffee">Buy the creator a cup of coffee</h1>
+      <p class="view-desc" data-i18n="Help keep NES:Focus free with a cup of coffee.">Help keep NES:Focus free with a cup of coffee.</p>
+    </div>
+    <div class="card" id="coffeeForm">
+      <div class="qr-wrap">
+        <p data-i18n="Use KBZPay Scan to pay me">Use KBZPay Scan to pay me</p>
+        <img src="kbzpay-qr.jpg" alt="KBZPay QR code">
+        <p class="qr-name">Thitsar (******2394)</p>
+      </div>
+      <hr class="hairline">
+      <div class="field">
+        <label for="coffeeName" data-i18n="Your name (optional)">Your name (optional)</label>
+        <input class="input" id="coffeeName" type="text" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="coffeeAmount" data-i18n="Coffee amount (MMK, optional)">Coffee amount (MMK, optional)</label>
+        <input class="input" id="coffeeAmount" type="number" min="0" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label data-i18n="Payment screenshot">Payment screenshot</label>
+        <div class="toolbar-row">
+          <button class="btn" id="coffeePickBtn" type="button" data-i18n="Choose a screenshot">Choose a screenshot</button>
+          <span class="note" id="coffeeFileName">No file chosen</span>
+        </div>
+        <input type="file" id="coffeeFile" accept="image/*" class="hidden" aria-label="Choose a screenshot">
+        <img class="coffee-preview hidden" id="coffeePreview" alt="">
+      </div>
+      <button class="btn btn-primary btn-block" id="coffeeSubmit" type="button" data-i18n="Buy the coffee">Buy the coffee</button>
+      <p class="note" style="margin-top: 10px;" data-i18n="Nothing is sent to a server. Your coffees are saved only on this device.">Nothing is sent to a server. Your coffees are saved only on this device.</p>
+    </div>
+    <div class="card brewing hidden" id="coffeeBrewing">
+      <span class="brewing-cup"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M8 2.5c0 1.2 1.2 1.2 1.2 2.4"/><path d="M12.5 2.5c0 1.2 1.2 1.2 1.2 2.4"/></svg></span>
+      <p data-i18n="Brewing your cup of coffee...">Brewing your cup of coffee...</p>
+    </div>
+    <div class="card thanks hidden" id="coffeeThanks">
+      <div class="thanks-circle"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></div>
+      <h3 data-i18n="Thanks for the coffee">Thanks for the coffee</h3>
+      <p class="note" data-i18n="Thank you, your coffee was saved.">Thank you, your coffee was saved.</p>
+      <div class="toolbar-row" style="justify-content: center; margin-top: 14px;">
+        <a class="btn" href="https://t.me/henzofflimits" target="_blank" rel="noopener" data-i18n="Send the screenshot on Telegram">Send the screenshot on Telegram</a>
+        <button class="btn btn-ghost" id="coffeeAgain" type="button" data-i18n="Buy another coffee">Buy another coffee</button>
+      </div>
+    </div>
+    <div class="section">
+      <div class="card">
+        <div class="section-head"><h2 data-i18n="Your coffees">Your coffees</h2></div>
+        <div id="coffeeList"><p class="note" data-i18n="No coffees yet.">No coffees yet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATCH NOTES -->
+  <section class="view" id="view-patchnotes">
+    <div class="view-head">
+      <h1 data-i18n="Patch Notes">Patch Notes</h1>
+      <p class="view-desc" data-i18n="Every version of NES:Focus, newest first.">Every version of NES:Focus, newest first.</p>
+    </div>
+    <div id="patchNotesList"></div>
+  </section>
+
+  <footer class="app-footer">
+    <div class="footer-block">
+      <div class="footer-logo-row">
+        <span class="footer-logo"><img src="logo-pink.png" alt="NES:Focus"></span>
+        <span class="pill">NES:Focus</span>
+      </div>
+      <div class="footer-logo-row">
+        <span class="hez-tile"><img src="hez-lab-logo.png" alt="HEZ Lab"></span>
+        <span data-i18n="Developed by HEZ Lab">Developed by HEZ Lab</span>
+      </div>
+      <p class="note"><span data-i18n="Support">Support</span>: <a href="mailto:hezlabdev@gmail.com">hezlabdev@gmail.com</a></p>
+    </div>
+    <div class="footer-links">
+      <a href="#terms" data-i18n="Terms and Conditions">Terms and Conditions</a>
+      <a href="#cookies" data-i18n="Cookie Policy">Cookie Policy</a>
+      <a href="#contact" data-i18n="Contact us">Contact us</a>
+      <a href="#coffee" data-i18n="Buy a coffee">Buy a coffee</a>
+      <a href="#patchnotes" data-i18n="Patch Notes">Patch Notes</a>
+      <a href="#" id="whatsNewLink"><span data-i18n="What's New">What's New</span> v1.0.0</a>
+      <a href="https://nes-digital-hub.vercel.app" target="_blank" rel="noopener" data-i18n="Support us at NES Digital Hub">Support us at NES Digital Hub</a>
+    </div>
+    <p class="footer-version" id="footerVersion"></p>
+  </footer>
+</main>
+
+<div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+<div class="modal hidden" id="whatsNewModal">
+  <div class="modal-card">
+    <h2><span data-i18n="What's New in">What's New in</span> <span id="wnTitleVer">v1.0.0</span></h2>
+    <div id="wnBody"></div>
+    <div class="toolbar-row" style="justify-content: flex-end; margin-top: 18px;">
+      <button class="btn" type="button" id="wnGotIt" data-i18n="Got it">Got it</button>
+    </div>
+  </div>
+</div>
+
+<div class="terms-gate hidden" id="termsGate">
+  <div class="terms-card" id="termsGateCard">
+    <img class="terms-logo" src="logo-pink-tile.png" alt="NES:Focus">
+    <h2>NES:Focus</h2>
+    <p class="terms-summary" data-i18n="Before you use NES:Focus, please read and agree to the terms.">Before you use NES:Focus, please read and agree to the terms.</p>
+    <ul>
+      <li data-i18n="The app runs fully on your device.">The app runs fully on your device.</li>
+      <li data-i18n="Your sessions stay on this device, nothing is sent to a server.">Your sessions stay on this device, nothing is sent to a server.</li>
+      <li data-i18n="This app is a calm space, not a doctor. If you are struggling, reach out to a professional or someone you trust.">This app is a calm space, not a doctor. If you are struggling, reach out to a professional or someone you trust.</li>
+      <li data-i18n="The app is provided as is with no warranty.">The app is provided as is with no warranty.</li>
+    </ul>
+    <a href="#terms" id="termsFullLink" class="link" data-i18n="Read the full Terms and Conditions">Read the full Terms and Conditions</a>
+    <div class="terms-btns">
+      <button class="btn btn-primary" id="termsAgree" data-i18n="I agree">I agree</button>
+      <button class="btn btn-ghost" id="termsDecline" data-i18n="I do not agree">I do not agree</button>
+    </div>
+  </div>
+  <div class="terms-decline hidden" id="termsGateDecline">
+    <h2 data-i18n="Terms needed to use the app">Terms needed to use the app</h2>
+    <p data-i18n="NES:Focus needs the terms agreed to be used. You can review the terms and agree when you are ready.">NES:Focus needs the terms agreed to be used. You can review the terms and agree when you are ready.</p>
+    <button class="btn btn-primary" id="termsReview" data-i18n="Review terms">Review terms</button>
+  </div>
+</div>
+
+
+<script>
+'use strict';
+/* ================================================================
+   NES:Focus v1.0.0 - single-file focus and mindfulness app.
+   Table of contents (deep modules, one rule lives in one place):
+   - Core: constants, helpers, settings, language, theme, toast,
+     router, boot screen, Terms gate, What's New, Patch Notes,
+     maintenance timer, lofi player, streak, XP, themes, tips,
+     motivational quotes, confetti.
+   - Icons: one matching SVG icon set (stroke 2, round caps).
+   - Store: IndexedDB (nes-focus-db) with a localStorage fallback
+     when IndexedDB is unavailable or never opens.
+   - Account: on-device account, SHA-256 password hash salted with
+     the contact, per-account progress, guest record. No sample data:
+     a new account starts completely empty.
+   - Focus: Pomodoro-style timer, presets and custom, ring progress,
+     XP on completion.
+   - Meditate: timed meditation with a breathing circle.
+   - Breathe: guided 4-4-4 and 4-7-8 breathing, cycle counter.
+   - Music: calm songs library, Pixabay streams plus Web Audio
+     generated ambient sounds, plus local file upload.
+   - Support: mood check-in with history, 5-4-3-2-1 grounding,
+     motivational lines, support email.
+   - Home: daily motivation, stats, XP bar, focus tip, mood shortcut.
+   - Settings: app themes with XP unlocks, patch notes, clear data.
+   - Coffee: buy the creator a cup of coffee, saved on-device only.
+   - App: startup wiring. Calls each module's init, then Core.
+   ================================================================ */
+const Core = (() => {
+/* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
+/* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
+const APP_VERSION = '1.0.0';
+const TERMS_VERSION = '1.0';
+/* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
+const MAINTENANCE = false;
+const WHATS_NEW = {
+  '1.0.0': [
+    'NES:Focus is here: focus timers, meditation, breathing, and calm songs.',
+    'Pomodoro focus timer with 15, 25, 45 and 60 minute sessions, plus a custom length.',
+    'Meditation timers and a guided 4-4-4 and 4-7-8 breathing exercise.',
+    'Calm songs library: free lofi tracks and ambient sounds made in your browser.',
+    'Mood check-ins, a 5-4-3-2-1 grounding exercise, XP and app themes.'
+  ]
+};
+/* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
+const PATCH_DATES = {
+  '1.0.0': '10 Dec 2026'
+};
+
+/* ---------------- Small helpers ---------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function todayISO(d) {
+  const x = d ? new Date(d) : new Date();
+  return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+}
+function yesterdayISO() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return todayISO(d);
+}
+function fmtTime(totalSeconds) {
+  const s = Math.max(0, Math.round(totalSeconds));
+  const m = Math.floor(s / 60), r = s % 60;
+  return m + ':' + String(r).padStart(2, '0');
+}
+function fmtDuration(totalSeconds) {
+  const s = Math.max(0, Math.round(totalSeconds));
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + ' min';
+  const h = Math.floor(m / 60);
+  return h + 'h ' + (m % 60) + 'm';
+}
+function fmtDateShort(iso) {
+  if (!iso) return '';
+  const parts = String(iso).split('-');
+  if (parts.length !== 3) return String(iso);
+  const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleDateString(settings.lang === 'my' ? 'my-MM' : 'en-GB', { day: 'numeric', month: 'short' });
+}
+
+/* ---------------- Settings (one key) ---------------- */
+const SETTINGS_KEY = 'nes_focus_settings';
+const DEFAULT_SETTINGS = {
+  theme: 'light', lang: 'en', accent: 'classic', lastSeenVersion: '',
+  termsAccepted: false, termsVersion: '', termsDate: ''
+};
+let settings = Object.assign({}, DEFAULT_SETTINGS);
+try {
+  const raw = localStorage.getItem(SETTINGS_KEY);
+  if (raw) settings = Object.assign({}, DEFAULT_SETTINGS, JSON.parse(raw));
+} catch (e) { /* keep defaults */ }
+function saveSettingsNow() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* storage full or blocked */ }
+}
+
+/* ---------------- Language ---------------- */
+const I18N_EN = {
+  'Focus, breathe, calm down.': 'Focus, breathe, calm down.',
+  "Today's motivation": "Today's motivation",
+  'Start a session': 'Start a session',
+  'Focus timer': 'Focus timer',
+  'Pomodoro sessions, 15 to 60 minutes.': 'Pomodoro sessions, 15 to 60 minutes.',
+  'Meditation': 'Meditation',
+  'Calm timed sessions, 5 to 20 minutes.': 'Calm timed sessions, 5 to 20 minutes.',
+  'Take a breath': 'Take a breath',
+  'Guided breathing, 4-4-4 or 4-7-8.': 'Guided breathing, 4-4-4 or 4-7-8.',
+  'Calm songs': 'Calm songs',
+  'Free lofi and ambient sounds.': 'Free lofi and ambient sounds.',
+  'Your progress': 'Your progress',
+  'See account': 'See account',
+  'Player level': 'Player level',
+  'to next level': 'to next level',
+  'Focus tip': 'Focus tip',
+  'How are you feeling?': 'How are you feeling?',
+  'Mood and support': 'Mood and support',
+  'Sessions today': 'Sessions today',
+  'Focus time today': 'Focus time today',
+  'Streak': 'Streak',
+  'days': 'days',
+  'Pick a duration, start the timer, and stay with one thing until it ends.': 'Pick a duration, start the timer, and stay with one thing until it ends.',
+  'Ready': 'Ready',
+  'Focusing': 'Focusing',
+  'Paused': 'Paused',
+  'Done': 'Done',
+  'Custom minutes (5 to 120)': 'Custom minutes (5 to 120)',
+  'Set': 'Set',
+  'Start focus': 'Start focus',
+  'Pause': 'Pause',
+  'Reset': 'Reset',
+  'Sessions completed today': 'Sessions completed today',
+  'Session complete': 'Session complete',
+  'Well done. Take a short break before the next one.': 'Well done. Take a short break before the next one.',
+  'Focus again': 'Focus again',
+  'Listen to calm songs': 'Listen to calm songs',
+  'Sit comfortably, follow the circle as it grows and shrinks, and let the timer do the rest.': 'Sit comfortably, follow the circle as it grows and shrinks, and let the timer do the rest.',
+  'Start meditation': 'Start meditation',
+  'Meditation complete': 'Meditation complete',
+  'You gave your mind a quiet moment. That counts.': 'You gave your mind a quiet moment. That counts.',
+  'Meditate again': 'Meditate again',
+  'A short guided breathing exercise. Follow the circle: in, hold, out.': 'A short guided breathing exercise. Follow the circle: in, hold, out.',
+  'Start breathing': 'Start breathing',
+  'Stop': 'Stop',
+  'Done. Your mind is a little quieter now.': 'Done. Your mind is a little quieter now.',
+  'Inhale 4 seconds, hold 4, exhale 4.': 'Inhale 4 seconds, hold 4, exhale 4.',
+  'Inhale 4 seconds, hold 7, exhale 8.': 'Inhale 4 seconds, hold 7, exhale 8.',
+  'Breathe': 'Breathe',
+  'Breathe in': 'Breathe in',
+  'Hold': 'Hold',
+  'Breathe out': 'Breathe out',
+  'Cycle': 'Cycle',
+  'of': 'of',
+  'Free lofi tracks and ambient sounds made in your browser. Play one while you focus or rest.': 'Free lofi tracks and ambient sounds made in your browser. Play one while you focus or rest.',
+  'Play your own calm music': 'Play your own calm music',
+  'Choose an audio file from your device. It plays in this app only and is never uploaded.': 'Choose an audio file from your device. It plays in this app only and is never uploaded.',
+  'Choose an audio file': 'Choose an audio file',
+  'No file chosen': 'No file chosen',
+  'Pixabay Content License: free for personal and commercial use. Streamed from Pixabay, no file is stored in the app.': 'Pixabay Content License: free for personal and commercial use. Streamed from Pixabay, no file is stored in the app.',
+  'Generated in your browser with Web Audio. No file, no download.': 'Generated in your browser with Web Audio. No file, no download.',
+  'Your file, played only in this app. Never uploaded.': 'Your file, played only in this app. Never uploaded.',
+  'Live': 'Live',
+  'Check in with how you feel, ground yourself, and find a kind word when you need one.': 'Check in with how you feel, ground yourself, and find a kind word when you need one.',
+  'How are you feeling today?': 'How are you feeling today?',
+  'Recent check-ins': 'Recent check-ins',
+  'Name 5 things you can see': 'Name 5 things you can see',
+  'Look around slowly and name five things, out loud or in your head.': 'Look around slowly and name five things, out loud or in your head.',
+  'Name 4 things you can touch': 'Name 4 things you can touch',
+  'Feel the chair, your clothes, the table, the floor. Notice the texture.': 'Feel the chair, your clothes, the table, the floor. Notice the texture.',
+  'Name 3 things you can hear': 'Name 3 things you can hear',
+  'A fan, birds, traffic, your own breathing. Just listen for a moment.': 'A fan, birds, traffic, your own breathing. Just listen for a moment.',
+  'Name 2 things you can smell': 'Name 2 things you can smell',
+  'Coffee, soap, fresh air, the room around you.': 'Coffee, soap, fresh air, the room around you.',
+  'Name 1 thing you can taste': 'Name 1 thing you can taste',
+  'Water, tea, or just the taste in your mouth right now.': 'Water, tea, or just the taste in your mouth right now.',
+  'A kind word': 'A kind word',
+  'Another one': 'Another one',
+  'If things feel heavy': 'If things feel heavy',
+  'This app is a calm space, not a doctor. If you are struggling or in crisis, please reach out to a local professional, a counsellor, or someone you trust. You do not have to carry it alone.': 'This app is a calm space, not a doctor. If you are struggling or in crisis, please reach out to a local professional, a counsellor, or someone you trust. You do not have to carry it alone.',
+  'Great': 'Great',
+  'Good': 'Good',
+  'Okay': 'Okay',
+  'Low': 'Low',
+  'Anxious': 'Anxious',
+  'Mood saved.': 'Mood saved.',
+  'No check-ins yet.': 'No check-ins yet.',
+  'Today': 'Today',
+  'Your sessions, moods, streak and XP live in your account on this device.': 'Your sessions, moods, streak and XP live in your account on this device.',
+  'Guest account': 'Guest account',
+  'You are using NES:Focus as a guest. Create an account to keep your sessions and streak on this device.': 'You are using NES:Focus as a guest. Create an account to keep your sessions and streak on this device.',
+  'Your name': 'Your name',
+  'Phone or email': 'Phone or email',
+  'Password': 'Password',
+  'Create account': 'Create account',
+  'I have an account': 'I have an account',
+  'Sign in': 'Sign in',
+  'Your password is stored only as a scrambled hash on this device. It is never saved or shown.': 'Your password is stored only as a scrambled hash on this device. It is never saved or shown.',
+  'Sign out': 'Sign out',
+  'Sessions': 'Sessions',
+  'Focus time': 'Focus time',
+  'Best streak': 'Best streak',
+  'Recent sessions': 'Recent sessions',
+  'No sessions yet.': 'No sessions yet.',
+  'Account created. Welcome.': 'Account created. Welcome.',
+  'Welcome back.': 'Welcome back.',
+  'Wrong password, or no account with this contact.': 'Wrong password, or no account with this contact.',
+  'An account with this contact already exists. Sign in instead.': 'An account with this contact already exists. Sign in instead.',
+  'Please fill in your name, contact and password.': 'Please fill in your name, contact and password.',
+  'Focus': 'Focus',
+  'Account': 'Account',
+  'Breathing': 'Breathing',
+  'App themes, patch notes, and clearing your data.': 'App themes, patch notes, and clearing your data.',
+  'App theme': 'App theme',
+  'Change the accent colour of the whole app. Locked themes cost XP.': 'Change the accent colour of the whole app. Locked themes cost XP.',
+  'Your XP': 'Your XP',
+  'Open patch notes': 'Open patch notes',
+  'Your data stays on this device': 'Your data stays on this device',
+  'Sessions, moods and coffee records are saved in this browser only. Nothing is sent to a server.': 'Sessions, moods and coffee records are saved in this browser only. Nothing is sent to a server.',
+  'Clear all data': 'Clear all data',
+  'Delete every session, mood, account and coffee record from this device. This cannot be undone.': 'Delete every session, mood, account and coffee record from this device. This cannot be undone.',
+  'Clear data': 'Clear data',
+  'About': 'About',
+  'Theme unlocked.': 'Theme unlocked.',
+  'You need': 'You need',
+  'more XP to unlock': 'more XP to unlock',
+  'Free': 'Free',
+  'Home': 'Home',
+  'Breathe': 'Breathe',
+  'Music': 'Music',
+  'Settings': 'Settings',
+  'Terms and Conditions': 'Terms and Conditions',
+  'Cookie Policy': 'Cookie Policy',
+  "What's New": "What's New",
+  "What's New in": "What's New in",
+  'Got it': 'Got it',
+  'Patch Notes': 'Patch Notes',
+  'Every version of NES:Focus, newest first.': 'Every version of NES:Focus, newest first.',
+  'Before you use NES:Focus, please read and agree to the terms.': 'Before you use NES:Focus, please read and agree to the terms.',
+  'The app runs fully on your device.': 'The app runs fully on your device.',
+  'Your sessions stay on this device, nothing is sent to a server.': 'Your sessions stay on this device, nothing is sent to a server.',
+  'This app is a calm space, not a doctor. If you are struggling, reach out to a professional or someone you trust.': 'This app is a calm space, not a doctor. If you are struggling, reach out to a professional or someone you trust.',
+  'The app is provided as is with no warranty.': 'The app is provided as is with no warranty.',
+  'Read the full Terms and Conditions': 'Read the full Terms and Conditions',
+  'I agree': 'I agree',
+  'I do not agree': 'I do not agree',
+  'Terms needed to use the app': 'Terms needed to use the app',
+  'NES:Focus needs the terms agreed to be used. You can review the terms and agree when you are ready.': 'NES:Focus needs the terms agreed to be used. You can review the terms and agree when you are ready.',
+  'Review terms': 'Review terms',
+  'NES:Focus runs fully in your browser. Your sessions stay on your device.': 'NES:Focus runs fully in your browser. Your sessions stay on your device.',
+  'Developed by HEZ Lab': 'Developed by HEZ Lab',
+  'Support': 'Support',
+  'Support us at NES Digital Hub': 'Support us at NES Digital Hub',
+  'Under maintenance': 'Under maintenance',
+  "We're updating NES:Focus. We'll be back soon.": "We're updating NES:Focus. We'll be back soon.",
+  'Back in about': 'Back in about',
+  'Almost done, checking...': 'Almost done, checking...',
+  'Lofi while you wait': 'Lofi while you wait',
+  'Music unavailable right now': 'Music unavailable right now',
+  'Contact us': 'Contact us',
+  'Ask us anything, we will get back to you.': 'Ask us anything, we will get back to you.',
+  'Your name (optional)': 'Your name (optional)',
+  'Your question': 'Your question',
+  'Write your question here': 'Write your question here',
+  'Send': 'Send',
+  'Message us on Telegram': 'Message us on Telegram',
+  'Email us': 'Email us',
+  'Your question opens in Telegram. Nothing is sent from this app.': 'Your question opens in Telegram. Nothing is sent from this app.',
+  'Email': 'Email',
+  'Buy the creator a cup of coffee': 'Buy the creator a cup of coffee',
+  'Help keep NES:Focus free with a cup of coffee.': 'Help keep NES:Focus free with a cup of coffee.',
+  'Buy a coffee': 'Buy a coffee',
+  'Your coffee': 'Your coffee',
+  'Coffee amount (MMK, optional)': 'Coffee amount (MMK, optional)',
+  'Payment screenshot': 'Payment screenshot',
+  'Choose a screenshot': 'Choose a screenshot',
+  'No file chosen': 'No file chosen',
+  'Buy the coffee': 'Buy the coffee',
+  'Nothing is sent to a server. Your coffees are saved only on this device.': 'Nothing is sent to a server. Your coffees are saved only on this device.',
+  'Brewing your cup of coffee...': 'Brewing your cup of coffee...',
+  'Thanks for the coffee': 'Thanks for the coffee',
+  'Coffee saved.': 'Coffee saved.',
+  'Send the screenshot on Telegram': 'Send the screenshot on Telegram',
+  'Buy another coffee': 'Buy another coffee',
+  'Your coffees': 'Your coffees',
+  'Use KBZPay Scan to pay me': 'Use KBZPay Scan to pay me',
+  'No coffees yet.': 'No coffees yet.',
+  'Your first coffee will show up here.': 'Your first coffee will show up here.',
+  'Please write your question first.': 'Please write your question first.',
+  'Please choose a screenshot first.': 'Please choose a screenshot first.',
+  'Thank you, your coffee was saved.': 'Thank you, your coffee was saved.',
+  'All data cleared.': 'All data cleared.',
+  'Are you sure you want to delete all data? This cannot be undone.': 'Are you sure you want to delete all data? This cannot be undone.',
+  'XP': 'XP',
+  'Level up! You reached player level': 'Level up! You reached player level',
+  'Classic': 'Classic',
+  'Dark': 'Dark',
+  'Forest': 'Forest',
+  'Ocean': 'Ocean',
+  'Sunset': 'Sunset',
+  'Christmas': 'Christmas'
+};
+const I18N_MY = {
+  'Focus, breathe, calm down.': 'အာရုံစိုက်ပါ၊ အသက်ရှုပါ၊ စိတ်ငြိမ်ပါစေ။',
+  "Today's motivation": 'ဒီနေ့အတွက် အားပေးစကား',
+  'Start a session': 'စတင်ပါ',
+  'Focus timer': 'အာရုံစိုက် အချိန်တိုင်းကိရိယာ',
+  'Pomodoro sessions, 15 to 60 minutes.': 'Pomodoro အချိန်များ၊ ၁၅ မိနစ်မှ ၆၀ မိနစ်အထိ။',
+  'Meditation': 'တရားထိုင်ခြင်း',
+  'Calm timed sessions, 5 to 20 minutes.': 'စိတ်ငြိမ်သက်သော အချိန်များ၊ ၅ မိနစ်မှ ၂၀ မိနစ်အထိ။',
+  'Take a breath': 'အသက်ရှုပါ',
+  'Guided breathing, 4-4-4 or 4-7-8.': 'လမ်းညွှန် အသက်ရှုလေ့ကျင့်ခန်း၊ 4-4-4 ဒါမှမဟုတ် 4-7-8။',
+  'Calm songs': 'ငြိမ်သက်သော သီချင်းများ',
+  'Free lofi and ambient sounds.': 'အခမဲ့ lofi နဲ့ ပတ်ဝန်းကျင် အသံများ။',
+  'Your progress': 'သင့်တိုးတက်မှု',
+  'See account': 'အကောင့် ကြည့်ရန်',
+  'Player level': 'ကစားသမား အဆင့်',
+  'to next level': 'နောက် အဆင့်ရောက်ဖို့',
+  'Focus tip': 'အာရုံစိုက်ဖို့ အကြံပြုချက်',
+  'How are you feeling?': 'သင် ဘယ်လို ခံစားရလဲ?',
+  'Mood and support': 'စိတ်အခြေအနေနဲ့ အကူအညီ',
+  'Sessions today': 'ဒီနေ့ အကြိမ်',
+  'Focus time today': 'ဒီနေ့ အာရုံစိုက်ချိန်',
+  'Streak': 'ဆက်တိုက် ရက်များ',
+  'days': 'ရက်',
+  'Pick a duration, start the timer, and stay with one thing until it ends.': 'အချိန်တစ်ခု ရွေးပါ၊ အချိန်တိုင်းကိရိယာ စပါ၊ ပြီးတဲ့အထိ တစ်ခုတည်းကို အာရုံစိုက်ပါ။',
+  'Ready': 'အဆင်သင့်ပါ',
+  'Focusing': 'အာရုံစိုက်နေပါတယ်',
+  'Paused': 'ခေတ္တ ရပ်ထားပါတယ်',
+  'Done': 'ပြီးပါပြီ',
+  'Custom minutes (5 to 120)': 'ကိုယ်တိုင် သတ်မှတ်ပါ (၅ မိနစ်မှ ၁၂၀ မိနစ်အထိ)',
+  'Set': 'သတ်မှတ်မယ်',
+  'Start focus': 'အာရုံစိုက်ပါ',
+  'Pause': 'ခေတ္တ ရပ်ပါ',
+  'Reset': 'အစက ပြန်စပါ',
+  'Sessions completed today': 'ဒီနေ့ ပြီးခဲ့တဲ့ အကြိမ်',
+  'Session complete': 'ပြီးဆုံးပါပြီ',
+  'Well done. Take a short break before the next one.': 'တော်လိုက်တာ။ နောက်တစ်ကြိမ် မစခင် ခေတ္တ နားပါ။',
+  'Focus again': 'ထပ်ပြီး အာရုံစိုက်ပါ',
+  'Listen to calm songs': 'ငြိမ်သက်သော သီချင်းများ နားထောင်ပါ',
+  'Sit comfortably, follow the circle as it grows and shrinks, and let the timer do the rest.': 'သက်တောင့်သက်သာ ထိုင်ပါ၊ စက်ဝိုင်းကြီးလာတာ သေးသွားတာကို လိုက်ကြည့်ပါ၊ ကျန်တာကို အချိန်တိုင်းကိရိယာက လုပ်ပါလိမ့်မယ်။',
+  'Start meditation': 'တရားထိုင်ပါ',
+  'Meditation complete': 'တရားထိုင်ခြင်း ပြီးပါပြီ',
+  'You gave your mind a quiet moment. That counts.': 'သင့်စိတ်ကို ငြိမ်သက်တဲ့ အချိန်လေး ပေးလိုက်ပါပြီ။ အဲဒါက အရေးပါတယ်။',
+  'Meditate again': 'ထပ်ပြီး တရားထိုင်ပါ',
+  'A short guided breathing exercise. Follow the circle: in, hold, out.': 'တိုတောင်းတဲ့ လမ်းညွှန် အသက်ရှုလေ့ကျင့်ခန်း။ စက်ဝိုင်းကို လိုက်ပါ - ရှု၊ ထိန်း၊ ထုတ်။',
+  'Start breathing': 'အသက်ရှုပါ',
+  'Stop': 'ရပ်ပါ',
+  'Done. Your mind is a little quieter now.': 'ပြီးပါပြီ။ သင့်စိတ်က အခု နည်းနည်း ပိုငြိမ်သွားပါပြီ။',
+  'Inhale 4 seconds, hold 4, exhale 4.': '၄ စက္ကန့် ရှုပါ၊ ၄ စက္ကန့် ထိန်းပါ၊ ၄ စက္ကန့် ထုတ်ပါ။',
+  'Inhale 4 seconds, hold 7, exhale 8.': '၄ စက္ကန့် ရှုပါ၊ ၇ စက္ကန့် ထိန်းပါ၊ ၈ စက္ကန့် ထုတ်ပါ။',
+  'Breathe': 'အသက်ရှုပါ',
+  'Breathe in': 'ရှုပါ',
+  'Hold': 'ထိန်းပါ',
+  'Breathe out': 'ထုတ်ပါ',
+  'Cycle': 'အကြိမ်',
+  'of': 'စုစုပေါင်း',
+  'Free lofi tracks and ambient sounds made in your browser. Play one while you focus or rest.': 'အခမဲ့ lofi သီချင်းများနဲ့ browser ထဲမှာ ဖန်တီးထားတဲ့ ပတ်ဝန်းကျင် အသံများ။ အာရုံစိုက်နေချိန် ဒါမှမဟုတ် နားနေချိန်မှာ ဖွင့်ပါ။',
+  'Play your own calm music': 'ကိုယ့်သီချင်း ကိုယ်ဖွင့်ပါ',
+  'Choose an audio file from your device. It plays in this app only and is never uploaded.': 'စက်ထဲက အသံဖိုင်တစ်ခု ရွေးပါ။ ဒီအက်ပ်ထဲမှာပဲ ဖွင့်ပါတယ်၊ ဘယ်မှာမှ မတင်ပါဘူး။',
+  'Choose an audio file': 'အသံဖိုင် ရွေးပါ',
+  'No file chosen': 'ဖိုင်မရွေးရသေးပါ',
+  'Pixabay Content License: free for personal and commercial use. Streamed from Pixabay, no file is stored in the app.': 'Pixabay Content License - ကိုယ်ပိုင်နဲ့ စီးပွားဖြစ် သုံးနိုင်ပါတယ်။ Pixabay ကနေ တိုက်ရိုက် ဖွင့်တာပါ၊ အက်ပ်ထဲမှာ ဖိုင် မသိမ်းပါဘူး။',
+  'Generated in your browser with Web Audio. No file, no download.': 'browser ထဲမှာ Web Audio နဲ့ ဖန်တီးထားတာပါ။ ဖိုင် မရှိပါဘူး၊ ဒေါင်းလုဒ် မလိုပါဘူး။',
+  'Your file, played only in this app. Never uploaded.': 'သင့်ဖိုင်၊ ဒီအက်ပ်ထဲမှာပဲ ဖွင့်ပါတယ်။ ဘယ်မှာမှ မတင်ပါဘူး။',
+  'Live': 'တိုက်ရိုက်',
+  'Check in with how you feel, ground yourself, and find a kind word when you need one.': 'သင် ဘယ်လို ခံစားရလဲ စစ်ပါ၊ စိတ်ကို တည်ငြိမ်အောင် လုပ်ပါ၊ လိုအပ်ရင် အားပေးစကား ရှာပါ။',
+  'How are you feeling today?': 'ဒီနေ့ ဘယ်လို ခံစားရလဲ?',
+  'Recent check-ins': 'လတ်တလော စစ်ဆေးမှုများ',
+  'Name 5 things you can see': 'မြင်ရတဲ့ အရာ ၅ ခု ပြောပါ',
+  'Look around slowly and name five things, out loud or in your head.': 'ဖြည်းဖြည်းချင်း ပတ်လည် ကြည့်ပြီး အရာ ငါးခု ပြောပါ၊ အသံထွက် ဒါမှမဟုတ် စိတ်ထဲက။',
+  'Name 4 things you can touch': 'ထိနိုင်တဲ့ အရာ ၄ ခု ပြောပါ',
+  'Feel the chair, your clothes, the table, the floor. Notice the texture.': 'ကုလားထိုင်၊ အဝတ်အစား၊ စားပွဲ၊ ကြမ်းပြင် တို့ကို ထိပြီး ခံစားပါ။',
+  'Name 3 things you can hear': 'ကြားရတဲ့ အရာ ၃ ခု ပြောပါ',
+  'A fan, birds, traffic, your own breathing. Just listen for a moment.': 'ပန်ကာ၊ ငှက်၊ ကားသံ၊ ကိုယ့်အသက်ရှုသံ။ ခေတ္တ နားထောင်ပါ။',
+  'Name 2 things you can smell': 'အနံ့ရတဲ့ အရာ ၂ ခု ပြောပါ',
+  'Coffee, soap, fresh air, the room around you.': 'ကော်ဖီ၊ ဆပ်ပြာ၊ လတ်ဆတ်တဲ့ လေ၊ ပတ်ဝန်းကျင် အခန်း။',
+  'Name 1 thing you can taste': 'အရသာ ခံစားရတဲ့ အရာ ၁ ခု ပြောပါ',
+  'Water, tea, or just the taste in your mouth right now.': 'ရေ၊ လက်ဖက်ရည်၊ ဒါမှမဟုတ် ပါးစပ်ထဲက အရသာ။',
+  'A kind word': 'အားပေးစကား',
+  'Another one': 'နောက်တစ်ခု',
+  'If things feel heavy': 'စိတ်လေးနေတယ်လို့ ခံစားရရင်',
+  'This app is a calm space, not a doctor. If you are struggling or in crisis, please reach out to a local professional, a counsellor, or someone you trust. You do not have to carry it alone.': 'ဒီအက်ပ်က ငြိမ်သက်တဲ့ နေရာ ဖြစ်ပါတယ်၊ ဆရာဝန် မဟုတ်ပါဘူး။ ခက်ခဲနေတယ် ဒါမှမဟုတ် အရေးပေါ် အခြေအနေမှာ ရှိနေရင် ဒေသခံ ကျွမ်းကျင်သူ၊ အကြံပေးသူ ဒါမှမဟုတ် ယုံကြည်ရတဲ့သူကို ဆက်သွယ်ပါ။ တစ်ယောက်တည်း ထမ်းစရာ မလိုပါဘူး။',
+  'Great': 'အရမ်းကောင်း',
+  'Good': 'ကောင်း',
+  'Okay': 'သာမန်',
+  'Low': 'စိတ်ညစ်',
+  'Anxious': 'စိုးရိမ်',
+  'Mood saved.': 'စိတ်အခြေအနေ သိမ်းပြီးပါပြီ။',
+  'No check-ins yet.': 'စစ်ဆေးမှု မရှိသေးပါဘူး။',
+  'Today': 'ဒီနေ့',
+  'Your sessions, moods, streak and XP live in your account on this device.': 'သင့်အချိန်များ၊ စိတ်အခြေအနေများ၊ ဆက်တိုက် ရက်များနဲ့ XP တွေက ဒီစက်ပေါ်က သင့်အကောင့်ထဲမှာ ရှိပါတယ်။',
+  'Guest account': 'ဧည့်သည် အကောင့်',
+  'You are using NES:Focus as a guest. Create an account to keep your sessions and streak on this device.': 'သင် NES:Focus ကို ဧည့်သည်အနေနဲ့ သုံးနေပါတယ်။ အချိန်နဲ့ ဆက်တိုက် ရက်တွေ သိမ်းထားဖို့ အကောင့် ဖန်တီးပါ။',
+  'Your name': 'သင့်နာမည်',
+  'Phone or email': 'ဖုန်း ဒါမှမဟုတ် အီးမေးလ်',
+  'Password': 'စကားဝှက်',
+  'Create account': 'အကောင့် ဖန်တီးမယ်',
+  'I have an account': 'အကောင့် ရှိပြီးသား',
+  'Sign in': 'ဝင်မယ်',
+  'Your password is stored only as a scrambled hash on this device. It is never saved or shown.': 'သင့်စကားဝှက်ကို ဒီစက်ပေါ်မှာ hash အဖြစ် ပြောင်းပြီး သိမ်းထားပါတယ်။ မူရင်း စကားဝှက်ကို ဘယ်တော့မှ မသိမ်း၊ မပြပါဘူး။',
+  'Sign out': 'ထွက်မယ်',
+  'Sessions': 'အကြိမ်',
+  'Focus time': 'အာရုံစိုက်ချိန်',
+  'Best streak': 'အကောင်းဆုံး ဆက်တိုက်',
+  'Recent sessions': 'လတ်တလော အချိန်များ',
+  'No sessions yet.': 'အချိန် မရှိသေးပါဘူး။',
+  'Account created. Welcome.': 'အကောင့် ဖန်တီးပြီးပါပြီ။ ကြိုဆိုပါတယ်။',
+  'Welcome back.': 'ပြန်လည် ကြိုဆိုပါတယ်။',
+  'Wrong password, or no account with this contact.': 'စကားဝှက် မှားနေပါတယ်၊ ဒါမှမဟုတ် ဒီအဆက်အသွယ်နဲ့ အကောင့် မရှိပါဘူး။',
+  'An account with this contact already exists. Sign in instead.': 'ဒီအဆက်အသွယ်နဲ့ အကောင့် ရှိပြီးသားပါ။ ဝင်ရောက်ပါ။',
+  'Please fill in your name, contact and password.': 'နာမည်၊ အဆက်အသွယ်နဲ့ စကားဝှက် ဖြည့်ပေးပါ။',
+  'Focus': 'အာရုံစိုက်မှု',
+  'Account': 'အကောင့်',
+  'Breathing': 'အသက်ရှုခြင်း',
+  'App themes, patch notes, and clearing your data.': 'အက်ပ်အရောင်များ၊ ဗားရှင်းမှတ်တမ်းများ၊ ဒေတာ ရှင်းလင်းခြင်း။',
+  'App theme': 'အက်ပ်အရောင်',
+  'Change the accent colour of the whole app. Locked themes cost XP.': 'အက်ပ်တစ်ခုလုံးရဲ့ အရောင်ကို ပြောင်းပါ။ လော့ခ်ကျနေတဲ့ အရောင်တွေက XP လိုပါတယ်။',
+  'Your XP': 'သင့် XP',
+  'Open patch notes': 'ဗားရှင်းမှတ်တမ်း ဖွင့်မယ်',
+  'Your data stays on this device': 'သင့်ဒေတာက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်',
+  'Sessions, moods and coffee records are saved in this browser only. Nothing is sent to a server.': 'အချိန်၊ စိတ်အခြေအနေ၊ အကောင့်နဲ့ ကော်ဖီမှတ်တမ်းအားလုံးကို ဒီ browser ထဲမှာပဲ သိမ်းထားပါတယ်။ ဆာဗာကို ဘာမှမပို့ပါဘူး။',
+  'Clear all data': 'ဒေတာ အားလုံး ရှင်းမယ်',
+  'Delete every session, mood, account and coffee record from this device. This cannot be undone.': 'ဒီစက်ပေါ်က အချိန်၊ စိတ်အခြေအနေ၊ အကောင့်နဲ့ ကော်ဖီမှတ်တမ်းအားလုံးကို ဖျက်ပါမယ်။ ပြန်ပြင်လို့ မရပါဘူး။',
+  'Clear data': 'ဒေတာ ရှင်းမယ်',
+  'About': 'အကြောင်း',
+  'Theme unlocked.': 'အရောင် ဖွင့်ပြီးပါပြီ။',
+  'You need': 'လိုအပ်ပါတယ်',
+  'more XP to unlock': 'XP ထပ်လိုပါတယ်၊ ဖွင့်ဖို့',
+  'Free': 'အခမဲ့',
+  'Home': 'ပင်မ',
+  'Breathe': 'အသက်ရှုခြင်း',
+  'Music': 'ဂီတ',
+  'Settings': 'ဆက်တင်',
+  'Terms and Conditions': 'စည်းမျဉ်းများနှင့် အခြေအနေများ',
+  'Cookie Policy': 'Cookie မူဝါဒ',
+  "What's New": 'အသစ်ပါဝင်မှုများ',
+  "What's New in": 'အသစ်ပါဝင်မှုများ',
+  'Got it': 'ရပါပြီ',
+  'Patch Notes': 'ဗားရှင်းမှတ်တမ်းများ',
+  'Every version of NES:Focus, newest first.': 'NES:Focus ရဲ့ ဗားရှင်းတိုင်း၊ အသစ်ဆုံးက အရင်ဆုံး။',
+  'Before you use NES:Focus, please read and agree to the terms.': 'NES:Focus ကို မသုံးခင် စည်းမျဉ်းများကို ဖတ်ပြီး သဘောတူပေးပါ။',
+  'The app runs fully on your device.': 'အက်ပ်က သင့်စက်ပေါ်မှာ အပြည့်အဝ အလုပ်လုပ်ပါတယ်။',
+  'Your sessions stay on this device, nothing is sent to a server.': 'သင့်အချိန်တွေက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်၊ ဆာဗာကို ဘာမှမပို့ပါဘူး။',
+  'This app is a calm space, not a doctor. If you are struggling, reach out to a professional or someone you trust.': 'ဒီအက်ပ်က ငြိမ်သက်တဲ့ နေရာ ဖြစ်ပါတယ်၊ ဆရာဝန် မဟုတ်ပါဘူး။ ခက်ခဲနေရင် ကျွမ်းကျင်သူ ဒါမှမဟုတ် ယုံကြည်ရတဲ့သူကို ဆက်သွယ်ပါ။',
+  'The app is provided as is with no warranty.': 'အက်ပ်ကို ရှိတဲ့အတိုင်း ပေးထားပါတယ်၊ အာမခံ မရှိပါဘူး။',
+  'Read the full Terms and Conditions': 'စည်းမျဉ်းအပြည့်အစုံ ဖတ်ရန်',
+  'I agree': 'သဘောတူပါတယ်',
+  'I do not agree': 'သဘောမတူပါ',
+  'Terms needed to use the app': 'အက်ပ်သုံးဖို့ စည်းမျဉ်းများ လိုအပ်ပါတယ်',
+  'NES:Focus needs the terms agreed to be used. You can review the terms and agree when you are ready.': 'NES:Focus သုံးဖို့ စည်းမျဉ်းတွေကို သဘောတူဖို့ လိုပါတယ်။ စည်းမျဉ်းတွေကို ပြန်ဖတ်ပြီး အဆင်သင့်ဖြစ်ရင် သဘောတူနိုင်ပါတယ်။',
+  'Review terms': 'စည်းမျဉ်းများ ပြန်ဖတ်ရန်',
+  'NES:Focus runs fully in your browser. Your sessions stay on your device.': 'NES:Focus က သင့် browser ထဲမှာ အပြည့်အဝ အလုပ်လုပ်ပါတယ်။ သင့်အချိန်တွေက ဒီစက်ပေါ်မှာပဲ ရှိပါတယ်။',
+  'Developed by HEZ Lab': 'HEZ Lab မှ ဖန်တီးထားသည်',
+  'Support': 'အကူအညီ',
+  'Support us at NES Digital Hub': 'NES Digital Hub မှာ အားပေးပါ',
+  'Under maintenance': 'ပြုပြင်ထိန်းသိမ်းနေပါသည်',
+  "We're updating NES:Focus. We'll be back soon.": 'NES:Focus ကို အပ်ဒိတ်လုပ်နေပါသည်။ မကြာမီ ပြန်လာပါမည်။',
+  'Back in about': 'ပြန်လာရန် ခန့်မှန်းခြေ',
+  'Almost done, checking...': 'ပြီးခါနီးပါပြီ၊ စစ်ဆေးနေပါသည်...',
+  'Lofi while you wait': 'စောင့်နေချိန် lofi နားထောင်ပါ',
+  'Music unavailable right now': 'အခု ဂီတ မရနိုင်သေးပါဘူး',
+  'Contact us': 'ဆက်သွယ်ရန်',
+  'Ask us anything, we will get back to you.': 'ဘာမဆို မေးနိုင်ပါတယ်၊ ပြန်ဖြေပေးပါမယ်။',
+  'Your name (optional)': 'သင့်နာမည် (မထည့်လည်းရ)',
+  'Your question': 'သင့်မေးခွန်း',
+  'Write your question here': 'မေးခွန်းကို ဒီမှာ ရေးပါ',
+  'Send': 'ပို့မယ်',
+  'Message us on Telegram': 'Telegram မှာ စာပို့ပါ',
+  'Email us': 'အီးမေးလ် ပို့ပါ',
+  'Your question opens in Telegram. Nothing is sent from this app.': 'သင့်မေးခွန်းက Telegram မှာ ပွင့်ပါတယ်။ ဒီအက်ပ်က ဘာမှမပို့ပါဘူး။',
+  'Email': 'အီးမေးလ်',
+  'Buy the creator a cup of coffee': 'ဖန်တီးသူကို ကော်ဖီတစ်ခွက် ဝယ်ပေးပါ',
+  'Help keep NES:Focus free with a cup of coffee.': 'ကော်ဖီတစ်ခွက်နဲ့ NES:Focus ကို အခမဲ့ ဆက်ထားနိုင်အောင် ကူညီပါ။',
+  'Buy a coffee': 'ကော်ဖီ ဝယ်ပေးမယ်',
+  'Your coffee': 'သင့်ကော်ဖီ',
+  'Coffee amount (MMK, optional)': 'ကော်ဖီဈေးနှုန်း (ကျပ်၊ မထည့်လည်းရ)',
+  'Payment screenshot': 'ငွေပေးချေမှု screenshot',
+  'Choose a screenshot': 'Screenshot ရွေးပါ',
+  'No file chosen': 'ဖိုင်မရွေးရသေးပါ',
+  'Buy the coffee': 'ကော်ဖီ ဝယ်မယ်',
+  'Nothing is sent to a server. Your coffees are saved only on this device.': 'ဆာဗာကို ဘာမှမပို့ပါဘူး။ သင့်ကော်ဖီတွေကို ဒီစက်ပေါ်မှာပဲ သိမ်းထားပါတယ်။',
+  'Brewing your cup of coffee...': 'ကော်ဖီတစ်ခွက် ဖျော်နေပါတယ်...',
+  'Thanks for the coffee': 'ကော်ဖီအတွက် ကျေးဇူးတင်ပါတယ်',
+  'Coffee saved.': 'ကော်ဖီ သိမ်းပြီးပါပြီ။',
+  'Send the screenshot on Telegram': 'Screenshot ကို Telegram မှာ ပို့ပါ',
+  'Buy another coffee': 'နောက်တစ်ခွက် ဝယ်မယ်',
+  'Your coffees': 'သင့်ကော်ဖီများ',
+  'Use KBZPay Scan to pay me': 'KBZPay Scan နဲ့ ပေးချေပါ',
+  'No coffees yet.': 'ကော်ဖီ မရှိသေးပါဘူး။',
+  'Your first coffee will show up here.': 'ပထမဆုံး ကော်ဖီက ဒီမှာ ပေါ်လာပါမယ်။',
+  'Please write your question first.': 'မေးခွန်းကို အရင် ရေးပေးပါ။',
+  'Please choose a screenshot first.': 'Screenshot ကို အရင် ရွေးပေးပါ။',
+  'Thank you, your coffee was saved.': 'ကျေးဇူးတင်ပါတယ်၊ ကော်ဖီ သိမ်းပြီးပါပြီ။',
+  'All data cleared.': 'ဒေတာ အားလုံး ရှင်းပြီးပါပြီ။',
+  'Are you sure you want to delete all data? This cannot be undone.': 'ဒေတာ အားလုံး ဖျက်မှာ သေချာလား? ပြန်ပြင်လို့ မရပါဘူး။',
+  'XP': 'XP',
+  'Level up! You reached player level': 'အဆင့်တက်သွားပါပြီ! ကစားသမား အဆင့်',
+  'Classic': 'Classic',
+  'Dark': 'Dark',
+  'Forest': 'Forest',
+  'Ocean': 'Ocean',
+  'Sunset': 'Sunset',
+  'Christmas': 'Christmas'
+};
+function t(key) {
+  const dict = settings.lang === 'my' ? I18N_MY : I18N_EN;
+  return dict[key] != null ? dict[key] : key;
+}
+function applyLang(lang) {
+  settings.lang = lang === 'my' ? 'my' : 'en';
+  document.documentElement.lang = settings.lang;
+  $$('#langSeg button').forEach(b => b.classList.toggle('on', b.getAttribute('data-lang') === settings.lang));
+  $$('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    el.textContent = t(key);
+  });
+  $$('[data-i18n-ph]').forEach(el => {
+    el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+  });
+  saveSettingsNow();
+}
+/* App theme: the accent colour. Classic is pink, the rest are XP unlocks. */
+const THEMES = [
+  { key: 'classic', label: 'Classic', color: '#ec4899' },
+  { key: 'dark', label: 'Dark', color: '#7c3aed' },
+  { key: 'forest', label: 'Forest', color: '#16a34a' },
+  { key: 'ocean', label: 'Ocean', color: '#0284c7' },
+  { key: 'sunset', label: 'Sunset', color: '#ea580c' },
+  { key: 'christmas', label: 'Christmas', color: '#dc2626' }
+];
+/* Theme costs in XP. Classic is free. */
+const THEME_COSTS = { classic: 0, dark: 100, forest: 200, ocean: 300, sunset: 400, christmas: 250 };
+function applyAppTheme() {
+  const a = settings.accent || 'classic';
+  document.documentElement.setAttribute('data-accent', a);
+  saveSettingsNow();
+}
+function applyTheme() {
+  document.documentElement.classList.toggle('dark', settings.theme === 'dark');
+  const moon = $('#themeIconMoon'), sun = $('#themeIconSun');
+  if (moon) moon.classList.toggle('hidden', settings.theme === 'dark');
+  if (sun) sun.classList.toggle('hidden', settings.theme !== 'dark');
+  saveSettingsNow();
+}
+
+/* ---------------- Toast ---------------- */
+function toast(msg) {
+  const wrap = $('#toastWrap');
+  if (!wrap) return;
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.remove(); }, 3200);
+}
+
+/* ---------------- Router ---------------- */
+const ROUTES = ['home', 'focus', 'meditate', 'breathe', 'music', 'support', 'account', 'settings', 'terms', 'cookies', 'contact', 'coffee', 'patchnotes'];
+let currentRoute = 'home';
+function route() {
+  const hash = (location.hash || '#home').replace(/^#/, '');
+  const name = ROUTES.indexOf(hash) >= 0 ? hash : 'home';
+  currentRoute = name;
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+  $$('[data-nav]').forEach(a => a.classList.toggle('on', a.getAttribute('data-nav') === name));
+  window.scrollTo(0, 0);
+  if (name !== 'terms' && name !== 'cookies' && !settings.termsAccepted) updateTermsGate();
+  if (name === 'home') Home.render();
+  if (name === 'music') Music.renderList();
+  if (name === 'support') Support.render();
+  if (name === 'account') AccountView.render();
+  if (name === 'settings') Settings.render();
+  if (name === 'coffee') Coffee.renderList();
+  if (name === 'patchnotes') renderPatchNotes();
+}
+
+/* ---------------- Loading screen ---------------- */
+function setBootProgress(p) {
+  const f = $('#bootBarFill');
+  if (f) f.style.width = Math.min(100, Math.max(0, p)) + '%';
+}
+function hideBootLoader() {
+  const el = $('#bootLoader');
+  if (el) el.classList.add('boot-done');
+}
+function finishBoot() {
+  setBootProgress(100);
+  setTimeout(hideBootLoader, 350);
+}
+
+/* ---------------- Terms gate ---------------- */
+function showTermsGate() {
+  const g = $('#termsGate');
+  if (g) { g.classList.remove('hidden'); }
+}
+function hideTermsGate() {
+  const g = $('#termsGate');
+  if (g) { g.classList.add('hidden'); }
+}
+function updateTermsGate() {
+  if (settings.termsAccepted && settings.termsVersion === TERMS_VERSION) return false;
+  showTermsGate();
+  return true;
+}
+function setTermsReading(on) {
+  const g = $('#termsGate');
+  if (!g) return;
+  if (on) g.classList.add('hidden');
+  else if (!settings.termsAccepted) g.classList.remove('hidden');
+}
+
+/* ---------------- What's New ---------------- */
+function openWhatsNew(versions) {
+  const m = $('#whatsNewModal');
+  if (!m) return;
+  const vers = versions && versions.length ? versions : [APP_VERSION];
+  const ver = vers[vers.length - 1];
+  $('#wnTitleVer').textContent = 'v' + ver;
+  $('#wnBody').innerHTML = vers.map(v =>
+    '<p class="wn-ver">v' + esc(v) + '</p><ul>' +
+    (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>'
+  ).join('');
+  m.classList.remove('hidden');
+}
+function closeWhatsNew() {
+  const m = $('#whatsNewModal');
+  if (m) m.classList.add('hidden');
+  settings.lastSeenVersion = APP_VERSION;
+  saveSettingsNow();
+}
+/* ---------------- Patch Notes ---------------- */
+function renderPatchNotes() {
+  const el = $('#patchNotesList');
+  if (!el) return;
+  const vers = Object.keys(WHATS_NEW).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+  el.innerHTML = vers.map(v =>
+    '<div class="card" style="margin-bottom: 12px; padding: 20px;"><h3>v' + esc(v) + ' <span class="note">' + esc(PATCH_DATES[v] || '') + '</span></h3><ul style="margin-top: 8px;">' +
+    (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></div>'
+  ).join('');
+}
+function maybeShowWhatsNew() {
+  if (settings.lastSeenVersion !== APP_VERSION && WHATS_NEW[APP_VERSION]) {
+    openWhatsNew([APP_VERSION]);
+  }
+}
+function renderVersion() {
+  const v = 'NES:Focus v' + APP_VERSION;
+  const f = $('#footerVersion');
+  if (f) f.textContent = v;
+  const s = $('#settingsVersion');
+  if (s) s.textContent = v;
+}
+
+/* ---------------- Maintenance timer ---------------- */
+function startMaintenanceTimer() {
+  const el = $('#maintenanceTimer');
+  if (!el) return;
+  let left = 600, iv = null;
+  const tick = () => {
+    if (left <= 0) {
+      el.textContent = t('Almost done, checking...');
+      el.classList.add('checking');
+      clearInterval(iv);
+      setTimeout(() => location.reload(), 3000);
+      return;
+    }
+    const m = Math.floor(left / 60), s = left % 60;
+    el.textContent = t('Back in about') + ' ' + m + ':' + String(s).padStart(2, '0');
+    left--;
+  };
+  tick();
+  iv = setInterval(tick, 1000);
+}
+
+/* ---------------- Lofi on the maintenance screen ----------------
+   3 free Pixabay tracks, about 10 minutes total. Browsers block sound
+   before any tap, so the user taps Play once; the player then plays
+   through the list. A track that fails to load is skipped. */
+const LOFI_TRACKS = [
+  { title: 'Tokyo Lofi', artist: 'ZephiraMusic', url: 'https://cdn.pixabay.com/download/audio/2026/09/16/audio_d11dc204cf.mp3?filename=zephiramusic-tokyo-lofi-604786.mp3' },
+  { title: 'Lofi', artist: 'Sub_Clair', url: 'https://cdn.pixabay.com/download/audio/2026/08/15/audio_7249b5f798.mp3?filename=sub_clair-lofi-586095.mp3' },
+  { title: 'Lofi Music', artist: 'BLESKSOUND', url: 'https://cdn.pixabay.com/download/audio/2026/11/29/audio_485b046643.mp3?filename=blesksound-lofi-music-643774.mp3' }
+];
+let lofiIndex = 0, lofiErrs = 0;
+function lofiUpdateBtn(playing) {
+  const b = $('#lofiPlayBtn');
+  if (!b) return;
+  b.innerHTML = playing
+    ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7z"/><path d="M13.5 5H17v14h-3.5z"/></svg>'
+    : '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  b.setAttribute('aria-label', playing ? 'Pause lofi' : 'Play lofi');
+}
+function lofiLoad(i) {
+  const a = $('#lofiAudio'), n = $('#lofiTrackName');
+  if (!a) return;
+  lofiIndex = ((i % LOFI_TRACKS.length) + LOFI_TRACKS.length) % LOFI_TRACKS.length;
+  const tr = LOFI_TRACKS[lofiIndex];
+  if (a.getAttribute('src') !== tr.url) a.setAttribute('src', tr.url);
+  if (n) n.textContent = tr.title + ' · ' + tr.artist;
+}
+function lofiPlay() {
+  const a = $('#lofiAudio');
+  if (!a) return;
+  const p = a.play();
+  if (p && p.catch) p.catch(() => { /* autoplay blocked until a tap */ });
+}
+function initLofi() {
+  const a = $('#lofiAudio'), playBtn = $('#lofiPlayBtn'), nextBtn = $('#lofiNextBtn');
+  if (!a || !playBtn) return;
+  a.volume = 0.7;
+  lofiLoad(0);
+  playBtn.addEventListener('click', () => { if (a.paused) lofiPlay(); else a.pause(); });
+  if (nextBtn) nextBtn.addEventListener('click', () => { lofiLoad(lofiIndex + 1); lofiPlay(); });
+  a.addEventListener('play', () => lofiUpdateBtn(true));
+  a.addEventListener('pause', () => lofiUpdateBtn(false));
+  a.addEventListener('playing', () => { lofiErrs = 0; });
+  a.addEventListener('ended', () => { lofiLoad(lofiIndex + 1); lofiPlay(); });
+  a.addEventListener('error', () => {
+    lofiErrs++;
+    if (lofiErrs >= LOFI_TRACKS.length) { const n = $('#lofiTrackName'); if (n) n.textContent = t('Music unavailable right now'); return; }
+    lofiLoad(lofiIndex + 1); lofiPlay();
+  });
+  lofiPlay();
+}
+
+/* ---------------- Streak ----------------
+   Real streak on device local calendar days: a session on a new day
+   after yesterday adds 1, the same day does not raise it again, and
+   missing a day resets it to 1. */
+function bumpStreak(p, today) {
+  if (!p.streak) p.streak = { count: 0, lastDate: '' };
+  if (p.streak.lastDate === today) return;
+  if (p.streak.lastDate === yesterdayISO()) p.streak.count = (p.streak.count || 0) + 1;
+  else p.streak.count = 1;
+  p.streak.lastDate = today;
+  if ((p.bestStreak || 0) < p.streak.count) p.bestStreak = p.streak.count;
+}
+/* XP: 25 per completed session, 50 for a 45+ minute focus session. */
+function xpForSession(type, minutes) {
+  if (type === 'focus' && minutes >= 45) return 50;
+  return 25;
+}
+/* Player level: L to L+1 costs 100 + (L-1) x 50. Cumulative: L2 at 100,
+   L3 at 250, L4 at 450, L5 at 700 total XP. */
+function playerLevelInfo(total) {
+  let level = 1, cum = 0;
+  for (;;) {
+    const need = 100 + (level - 1) * 50;
+    if (total < cum + need) return { level: level, xpInto: total - cum, xpNeeded: need, total: total };
+    cum += need;
+    level++;
+  }
+}
+/* True, short focus facts and tips, one per visit. */
+const TIPS = [
+  'Slow breathing lowers your heart rate and calms your mind.',
+  'A short break after 25 minutes of focus helps your brain reset.',
+  'Drinking water during a focus session keeps your mind sharp.',
+  'A 5-minute walk can clear your mind before you start again.',
+  'Focus grows with practice, like a muscle.',
+  'Your phone on silent removes the biggest focus killer.',
+  'Tip: one task at a time. Multitasking splits your attention.',
+  'Tip: start with the hardest part, while your mind is fresh.'
+];
+let lastTipIdx = -1;
+function pickTip() {
+  let i = Math.floor(Math.random() * TIPS.length);
+  if (TIPS.length > 1 && i === lastTipIdx) i = (i + 1) % TIPS.length;
+  lastTipIdx = i;
+  return TIPS[i];
+}
+/* Motivational lines: true, attributed quotes only, never invented. */
+const QUOTES = [
+  { text: 'Focus is a matter of deciding what things you are not going to do.', by: 'John Carmack' },
+  { text: 'Almost everything will work again if you unplug it for a few minutes. Including you.', by: 'Anne Lamott' },
+  { text: 'The mind is everything. What you think you become.', by: 'Buddha' },
+  { text: 'You cannot always control what goes on outside. But you can always control what goes on inside.', by: 'Wayne Dyer' },
+  { text: 'Where focus goes, energy flows.', by: 'Tony Robbins' },
+  { text: 'Calm mind brings inner strength and self-confidence.', by: 'Dalai Lama' },
+  { text: 'Do not dwell in the past, do not dream of the future, concentrate the mind on the present moment.', by: 'Buddha' },
+  { text: 'The secret of your future is hidden in your daily routine.', by: 'Mike Murdock' }
+];
+let lastQuoteIdx = -1;
+function pickQuote() {
+  let i = Math.floor(Math.random() * QUOTES.length);
+  if (QUOTES.length > 1 && i === lastQuoteIdx) i = (i + 1) % QUOTES.length;
+  lastQuoteIdx = i;
+  return QUOTES[i];
+}
+/* Lightweight confetti: pink, gold and green pieces, about 1.5s.
+   Still for prefers-reduced-motion. */
+function confetti(host) {
+  if (!host) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#ec4899', '#f59e0b', '#16a34a', '#ec4899', '#f472b6'];
+  for (let i = 0; i < 42; i++) {
+    const p = document.createElement('i');
+    p.className = 'confetti-piece';
+    p.style.left = Math.floor(Math.random() * 100) + '%';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = (Math.random() * 0.25) + 's';
+    p.style.transform = 'rotate(' + Math.floor(Math.random() * 360) + 'deg)';
+    host.appendChild(p);
+    setTimeout(() => { p.remove(); }, 1900);
+  }
+}
+
+return {
+  $, $$, esc, uid, todayISO, yesterdayISO, fmtTime, fmtDuration, fmtDateShort,
+  settings, saveSettingsNow, t, applyLang, applyTheme, applyAppTheme, toast, route, currentRoute: () => currentRoute,
+  setBootProgress, hideBootLoader, finishBoot,
+  showTermsGate, hideTermsGate, updateTermsGate, setTermsReading,
+  openWhatsNew, closeWhatsNew, maybeShowWhatsNew, renderVersion, renderPatchNotes,
+  startMaintenanceTimer, initLofi, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
+  THEMES, THEME_COSTS, bumpStreak, xpForSession, playerLevelInfo,
+  TIPS, pickTip, QUOTES, pickQuote, confetti, LOFI_TRACKS,
+  ROUTES
+};
+})();
+
+/* ---------------- Icons: one matching SVG set, stroke 2, round caps ---------------- */
+const Icons = (() => {
+  const svg = (inner, size) => '<svg viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + '</svg>';
+  const coffee = '<path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 10h1a3.5 3.5 0 0 1 0 7h-1"/><path d="M8 2.5c0 1.2 1.2 1.2 1.2 2.4"/><path d="M12.5 2.5c0 1.2 1.2 1.2 1.2 2.4"/>';
+  const lock = '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  const lockSm = '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  const check = '<path d="M4.5 12.5l5 5 10-11"/>';
+  const play = '<path d="M8 5.5v13l11-6.5z"/>';
+  const pause = '<path d="M7 5h3.5v14H7z"/><path d="M13.5 5H17v14h-3.5z"/>';
+  const music = '<path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>';
+  const wave = '<path d="M3 12h4l2-5 4 10 2-5h6"/>';
+  const flame = '<path d="M12 2.5s5.5 4.6 5.5 10a5.5 5.5 0 0 1-11 0c0-2 1-3.8 2.3-5 .3 1.2 1 2 2 2.4C11 7.6 11.4 4.8 12 2.5z"/>';
+  const lotus = '<path d="M12 4c1.6 2.6 1.6 5.2 0 7.8C10.4 9.2 10.4 6.6 12 4z"/><path d="M8.4 7.6C7 9.8 7 12.4 8.4 14.4 10 12.4 10 9.8 8.4 7.6z"/><path d="M15.6 7.6C17 9.8 17 12.4 15.6 14.4 14 12.4 14 9.8 15.6 7.6z"/><path d="M4 16.5c2.2 2.4 5 3.5 8 3.5s5.8-1.1 8-3.5"/>';
+  const rain = '<path d="M20 15.5a4.5 4.5 0 0 0-1.5-8.7 6 6 0 0 0-11.6-1.3A4 4 0 0 0 7 13.5"/><path d="M8 17v3M12 18v3M16 17v3"/>';
+  const ocean = '<path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>';
+  const tone = '<circle cx="12" cy="12" r="3"/><path d="M12 2a10 10 0 0 1 10 10M12 6a6 6 0 0 1 6 6"/>';
+  function moodFace(mood) {
+    if (mood === 'great') return '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/>';
+    if (mood === 'good') return '<circle cx="12" cy="12" r="9"/><path d="M8.5 14c1 .9 2.2 1.4 3.5 1.4s2.5-.5 3.5-1.4"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/>';
+    if (mood === 'okay') return '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5h7"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/>';
+    if (mood === 'low') return '<circle cx="12" cy="12" r="9"/><path d="M8.5 15.5c1-.9 2.2-1.4 3.5-1.4s2.5.5 3.5 1.4"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/>';
+    return '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1-1 2-1 3.5 0s2.5 1 3.5 0"/><circle cx="9" cy="9.5" r="0.6" fill="currentColor"/><circle cx="15" cy="9.5" r="0.6" fill="currentColor"/>';
+  }
+  return {
+    icon: svg,
+    coffee: (s) => svg(coffee, s || 22),
+    lock: (s) => svg(lock, s || 20),
+    lockSm: (s) => svg(lockSm, s || 12),
+    check: (s) => svg(check, s || 20),
+    play: (s) => svg(play, s || 20),
+    pause: (s) => svg(pause, s || 20),
+    music: (s) => svg(music, s || 20),
+    wave: (s) => svg(wave, s || 20),
+    flame: (s) => svg(flame, s || 20),
+    lotus: (s) => svg(lotus, s || 20),
+    rain: (s) => svg(rain, s || 20),
+    ocean: (s) => svg(ocean, s || 20),
+    tone: (s) => svg(tone, s || 20),
+    mood: (mood, s) => svg(moodFace(mood), s || 28)
+  };
+})();
+
+/* ---------------- Store: IndexedDB with a localStorage fallback ----------------
+   IndexedDB never resolves in some sandboxes and old browsers, so the store
+   falls back to localStorage under the same key. The app never depends on
+   IndexedDB opening. */
+const Store = (() => {
+  const DB_NAME = 'nes-focus-db';
+  const DB_VERSION = 1;
+  const KEY = 'nes_focus_store';
+  const STORE_NAMES = ['accounts', 'sessions', 'moods', 'coffees'];
+  let db = null, dbFailed = false, mem = null;
+  let pending = null;
+  function open() {
+    if (pending) return pending;
+    pending = new Promise(resolve => {
+      try {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        const timer = setTimeout(() => { dbFailed = true; resolve(false); }, 3000);
+        req.onupgradeneeded = () => {
+          const d = req.result;
+          STORE_NAMES.forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); });
+        };
+        req.onsuccess = () => { clearTimeout(timer); db = req.result; resolve(true); };
+        req.onerror = () => { clearTimeout(timer); dbFailed = true; resolve(false); };
+        req.onblocked = () => { clearTimeout(timer); dbFailed = true; resolve(false); };
+      } catch (e) { dbFailed = true; resolve(false); }
+    });
+    return pending;
+  }
+  function loadMem() {
+    if (mem) return mem;
+    mem = { accounts: {}, sessions: [], moods: [], coffees: [] };
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') mem = Object.assign(mem, parsed);
+      }
+    } catch (e) { /* keep empty */ }
+    return mem;
+  }
+  function saveMem() {
+    try { localStorage.setItem(KEY, JSON.stringify(loadMem())); } catch (e) { /* storage full or blocked */ }
+  }
+  function idbGetAll(storeName) {
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+  function idbPut(storeName, item) {
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(item);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+  function idbClearAll() {
+    return Promise.all(STORE_NAMES.map(n => new Promise(resolve => {
+      try {
+        const tx = db.transaction(n, 'readwrite');
+        tx.objectStore(n).clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    })));
+  }
+  function memGet(storeName) {
+    const m = loadMem();
+    if (storeName === 'accounts') return Object.keys(m.accounts || {}).map(k => m.accounts[k]);
+    return Array.isArray(m[storeName]) ? m[storeName] : [];
+  }
+  function memPut(storeName, item) {
+    const m = loadMem();
+    if (storeName === 'accounts') { m.accounts[item.id] = item; }
+    else {
+      if (!Array.isArray(m[storeName])) m[storeName] = [];
+      const i = m[storeName].findIndex(x => x.id === item.id);
+      if (i >= 0) m[storeName][i] = item; else m[storeName].push(item);
+    }
+    saveMem();
+    return true;
+  }
+  async function migrate() {
+    /* Move localStorage data into IndexedDB once, so old guest data is kept. */
+    const ok = await open();
+    if (!ok) return;
+    const m = loadMem();
+    const hasData = (m.accounts && Object.keys(m.accounts).length) || (m.sessions && m.sessions.length) || (m.moods && m.moods.length) || (m.coffees && m.coffees.length);
+    if (!hasData) return;
+    for (const n of STORE_NAMES) {
+      const items = memGet(n);
+      for (const it of items) await idbPut(n, it);
+    }
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    mem = null;
+  }
+  async function getAll(storeName) {
+    const ok = await open();
+    if (ok) return (await idbGetAll(storeName)) || [];
+    return memGet(storeName);
+  }
+  async function put(storeName, item) {
+    const ok = await open();
+    if (ok) {
+      const done = await idbPut(storeName, item);
+      if (done) return true;
+    }
+    return memPut(storeName, item);
+  }
+  async function clearAll() {
+    const ok = await open();
+    if (ok) await idbClearAll();
+    mem = { accounts: {}, sessions: [], moods: [], coffees: [] };
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    return true;
+  }
+  return { open, getAll, put, clearAll, migrate, loadMem, saveMem, memGet };
+})();
+
+/* ---------------- Account: on-device only ----------------
+   Name plus phone or email and password. The password is never stored
+   or shown, only a SHA-256 hash salted with the contact. Every account
+   keeps its own sessions, moods, streak and XP. A new account starts
+   completely empty, no sample data. */
+const Account = (() => {
+  const GUEST_ID = 'guest';
+  let current = null;
+  let accounts = [];
+  function emptyProgress() {
+    return { xp: 0, streak: { count: 0, lastDate: '' }, bestStreak: 0, themes: ['classic'] };
+  }
+  function guestRecord() {
+    const stored = accounts.find(a => a.id === GUEST_ID);
+    if (stored) return stored;
+    return { id: GUEST_ID, name: '', contact: '', passHash: '', createdAt: '', progress: emptyProgress() };
+  }
+  async function sha256(str) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) | 0; }
+      return 'f' + (h >>> 0).toString(16);
+    }
+  }
+  async function load() {
+    accounts = await Store.getAll('accounts');
+    const storedCurrent = localStorage.getItem('nes_focus_current');
+    if (storedCurrent && accounts.find(a => a.id === storedCurrent)) current = storedCurrent;
+    else current = GUEST_ID;
+    if (!accounts.find(a => a.id === GUEST_ID)) {
+      /* Guest record is saved so progress survives a reload. */
+      await Store.put('accounts', guestRecord());
+      accounts = await Store.getAll('accounts');
+    }
+    return true;
+  }
+  function currentRecord() {
+    return accounts.find(a => a.id === current) || guestRecord();
+  }
+  function saveCurrent() {
+    const r = currentRecord();
+    if (r.id === GUEST_ID) {
+      /* Keep the guest record stored so streak and progress survive. */
+      return Store.put('accounts', r).then(() => {
+        accounts = accounts.filter(a => a.id !== GUEST_ID);
+        accounts.push(r);
+      });
+    }
+    return Store.put('accounts', r);
+  }
+  async function createAccount(name, contact, password) {
+    const c = String(contact || '').trim().toLowerCase();
+    if (accounts.find(a => a.contact && a.contact === c)) return { ok: false, error: 'An account with this contact already exists. Sign in instead.' };
+    const rec = {
+      id: 'u' + Date.now().toString(36),
+      name: String(name || '').trim(), contact: c,
+      passHash: await sha256(c + '|' + password),
+      createdAt: new Date().toISOString(),
+      progress: emptyProgress()
+    };
+    await Store.put('accounts', rec);
+    accounts.push(rec);
+    current = rec.id;
+    localStorage.setItem('nes_focus_current', current);
+    return { ok: true };
+  }
+  async function signIn(contact, password) {
+    const c = String(contact || '').trim().toLowerCase();
+    const rec = accounts.find(a => a.contact && a.contact === c);
+    if (!rec) return { ok: false, error: 'Wrong password, or no account with this contact.' };
+    const hash = await sha256(c + '|' + password);
+    if (hash !== rec.passHash) return { ok: false, error: 'Wrong password, or no account with this contact.' };
+    current = rec.id;
+    localStorage.setItem('nes_focus_current', current);
+    return { ok: true };
+  }
+  function signOut() {
+    current = GUEST_ID;
+    localStorage.setItem('nes_focus_current', GUEST_ID);
+  }
+  function isGuest() { return current === GUEST_ID; }
+  function id() { return current; }
+  function name() { return currentRecord().name || ''; }
+  function progress() {
+    const r = currentRecord();
+    if (!r.progress) r.progress = emptyProgress();
+    if (!r.progress.streak) r.progress.streak = { count: 0, lastDate: '' };
+    if (!Array.isArray(r.progress.themes)) r.progress.themes = ['classic'];
+    return r.progress;
+  }
+  function addXp(amount) {
+    const p = progress();
+    const before = Core.playerLevelInfo(p.xp || 0);
+    p.xp = (p.xp || 0) + amount;
+    const after = Core.playerLevelInfo(p.xp);
+    saveCurrent();
+    return { leveledUp: after.level > before.level, level: after.level, gained: amount };
+  }
+  function unlockTheme(key, cost) {
+    const p = progress();
+    if (p.themes.indexOf(key) >= 0) return { ok: true, already: true };
+    if ((p.xp || 0) < cost) return { ok: false, need: cost - (p.xp || 0) };
+    p.xp = (p.xp || 0) - cost;
+    p.themes.push(key);
+    saveCurrent();
+    return { ok: true };
+  }
+  return {
+    load, currentRecord, saveCurrent, createAccount, signIn, signOut,
+    isGuest, id, name, progress, addXp, unlockTheme, guestRecord
+  };
+})();
+
+/* ---------------- Sessions and moods: per-account records ---------------- */
+const Progress = (() => {
+  async function recordSession(type, minutes, seconds) {
+    const p = Account.progress();
+    const today = Core.todayISO();
+    Core.bumpStreak(p, today);
+    await Account.saveCurrent();
+    const s = {
+      id: Core.uid(), accountId: Account.id(), type: type,
+      minutes: minutes, seconds: seconds || minutes * 60,
+      date: today, at: new Date().toISOString()
+    };
+    await Store.put('sessions', s);
+    return s;
+  }
+  async function sessionsForAccount() {
+    const all = await Store.getAll('sessions');
+    const me = Account.id();
+    return all.filter(s => s.accountId === me);
+  }
+  async function recordMood(mood) {
+    const m = { id: Core.uid(), accountId: Account.id(), mood: mood, date: Core.todayISO(), at: new Date().toISOString() };
+    await Store.put('moods', m);
+    const p = Account.progress();
+    Core.bumpStreak(p, Core.todayISO());
+    await Account.saveCurrent();
+    return m;
+  }
+  async function moodsForAccount() {
+    const all = await Store.getAll('moods');
+    const me = Account.id();
+    return all.filter(m => m.accountId === me).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  }
+  return { recordSession, sessionsForAccount, recordMood, moodsForAccount };
+})();
+
+/* ---------------- Focus: Pomodoro-style timer ---------------- */
+const Focus = (() => {
+  let total = 25 * 60, left = total, timer = null, running = false, startedAt = 0, elapsedBeforePause = 0;
+  const CIRC = 2 * Math.PI * 104;
+  function ringSet(frac) {
+    const c = Core.$('#focusRingFg');
+    if (c) c.style.strokeDashoffset = String(CIRC * (1 - Math.max(0, Math.min(1, frac))));
+  }
+  function render() {
+    const t = Core.$('#focusTime'), st = Core.$('#focusState'), btn = Core.$('#focusStartBtn');
+    if (t) t.textContent = Core.fmtTime(left);
+    if (st) st.textContent = Core.t(running ? 'Focusing' : (left < total ? 'Paused' : 'Ready'));
+    if (btn) btn.innerHTML = running ? Icons.pause(20) + ' ' + Core.esc(Core.t('Pause')) : Icons.play(20) + ' ' + Core.esc(Core.t('Start focus'));
+    ringSet(left / total);
+  }
+  function setDuration(mins) {
+    stopTimer();
+    total = mins * 60; left = total; elapsedBeforePause = 0;
+    Core.$$('#focusPresets button').forEach(b => b.classList.toggle('on', Number(b.getAttribute('data-min')) === mins));
+    render();
+  }
+  function stopTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+    running = false;
+  }
+  function tick() {
+    const elapsed = elapsedBeforePause + Math.floor((Date.now() - startedAt) / 1000);
+    left = Math.max(0, total - elapsed);
+    render();
+    if (left <= 0) complete();
+  }
+  function start() {
+    if (running) { pause(); return; }
+    if (left <= 0) { setDuration(total / 60); }
+    running = true;
+    startedAt = Date.now();
+    timer = setInterval(tick, 250);
+    render();
+  }
+  function pause() {
+    if (!running) return;
+    elapsedBeforePause += Math.floor((Date.now() - startedAt) / 1000);
+    stopTimer();
+    render();
+  }
+  function reset() {
+    stopTimer();
+    left = total; elapsedBeforePause = 0;
+    Core.$('#focusDone').classList.add('hidden');
+    render();
+  }
+  async function complete() {
+    stopTimer();
+    left = 0;
+    render();
+    const minutes = Math.round(total / 60);
+    await Progress.recordSession('focus', minutes, total);
+    const xp = Core.xpForSession('focus', minutes);
+    const res = Account.addXp(xp);
+    const done = Core.$('#focusDone');
+    if (done) {
+      done.classList.remove('hidden');
+      Core.confetti(done);
+      const lv = Core.$('#focusDoneLevel');
+      if (lv) lv.textContent = res.leveledUp ? Core.t('Level up! You reached player level') + ' ' + res.level + '!' : '';
+      const xpLine = Core.$('#focusDoneXp');
+      if (xpLine) xpLine.textContent = '+' + xp + ' XP';
+      if (window.navigator && navigator.vibrate) navigator.vibrate(120);
+    }
+    Home.render();
+  }
+  function init() {
+    const presets = Core.$('#focusPresets');
+    if (presets) presets.addEventListener('click', e => {
+      const b = e.target.closest('button[data-min]');
+      if (b) setDuration(Number(b.getAttribute('data-min')));
+    });
+    const setBtn = Core.$('#focusCustomSet');
+    if (setBtn) setBtn.addEventListener('click', () => {
+      const inp = Core.$('#focusCustom');
+      let v = Number(inp ? inp.value : 25);
+      if (!v || v < 5) v = 5;
+      if (v > 120) v = 120;
+      setDuration(v);
+    });
+    const startBtn = Core.$('#focusStartBtn');
+    if (startBtn) startBtn.addEventListener('click', start);
+    const resetBtn = Core.$('#focusResetBtn');
+    if (resetBtn) resetBtn.addEventListener('click', reset);
+    const againBtn = Core.$('#focusAgainBtn');
+    if (againBtn) againBtn.addEventListener('click', () => { reset(); });
+    const musicBtn = Core.$('#focusMusicBtn');
+    if (musicBtn) musicBtn.addEventListener('click', () => { location.hash = '#music'; });
+    render();
+  }
+  return { init, render, setDuration };
+})();
+
+/* ---------------- Meditate: timed meditation with a breathing circle ---------------- */
+const Meditate = (() => {
+  let total = 10 * 60, left = total, timer = null, running = false, startedAt = 0, elapsedBeforePause = 0, phase = 0;
+  /* One breath cycle is 12 seconds: 6s in, 6s out. */
+  function circleSet(frac, growing) {
+    const c = Core.$('#medCircle');
+    if (!c) return;
+    const s = 0.6 + 0.4 * frac;
+    c.style.transform = 'scale(' + s.toFixed(3) + ')';
+    c.style.opacity = growing ? '0.95' : '0.7';
+  }
+  function render() {
+    const t = Core.$('#medTime'), st = Core.$('#medState'), btn = Core.$('#medStartBtn'), lab = Core.$('#medCircleLabel');
+    if (t) t.textContent = Core.fmtTime(left);
+    if (st) st.textContent = Core.t(running ? 'Focusing' : (left < total ? 'Paused' : 'Ready'));
+    if (btn) btn.innerHTML = running ? Icons.pause(20) + ' ' + Core.esc(Core.t('Pause')) : Icons.play(20) + ' ' + Core.esc(Core.t('Start meditation'));
+    if (lab && !running) lab.textContent = Core.t('Breathe');
+    if (!running) circleSet(0.6, true);
+  }
+  function setDuration(mins) {
+    stopTimer();
+    total = mins * 60; left = total; elapsedBeforePause = 0;
+    Core.$$('#medPresets button').forEach(b => b.classList.toggle('on', Number(b.getAttribute('data-min')) === mins));
+    render();
+  }
+  function stopTimer() {
+    if (timer) { clearInterval(timer); timer = null; }
+    running = false;
+  }
+  function tick() {
+    const elapsed = elapsedBeforePause + Math.floor((Date.now() - startedAt) / 1000);
+    left = Math.max(0, total - elapsed);
+    const cycle = (elapsed % 12);
+    const growing = cycle < 6;
+    const frac = growing ? cycle / 6 : (cycle - 6) / 6;
+    circleSet(growing ? frac : 1 - frac, growing);
+    const lab = Core.$('#medCircleLabel');
+    if (lab) lab.textContent = Core.t(growing ? 'Breathe in' : 'Breathe out');
+    render();
+    if (left <= 0) complete();
+  }
+  function start() {
+    if (running) { pause(); return; }
+    if (left <= 0) { setDuration(total / 60); }
+    running = true;
+    startedAt = Date.now();
+    phase = 0;
+    timer = setInterval(tick, 200);
+    render();
+  }
+  function pause() {
+    if (!running) return;
+    elapsedBeforePause += Math.floor((Date.now() - startedAt) / 1000);
+    stopTimer();
+    render();
+  }
+  function reset() {
+    stopTimer();
+    left = total; elapsedBeforePause = 0;
+    Core.$('#medDone').classList.add('hidden');
+    render();
+  }
+  async function complete() {
+    stopTimer();
+    left = 0;
+    render();
+    const minutes = Math.round(total / 60);
+    await Progress.recordSession('meditation', minutes, total);
+    const res = Account.addXp(25);
+    const done = Core.$('#medDone');
+    if (done) {
+      done.classList.remove('hidden');
+      Core.confetti(done);
+      const lv = Core.$('#medDoneLevel');
+      if (lv) lv.textContent = res.leveledUp ? Core.t('Level up! You reached player level') + ' ' + res.level + '!' : '';
+      const xpLine = Core.$('#medDoneXp');
+      if (xpLine) xpLine.textContent = '+25 XP';
+      if (window.navigator && navigator.vibrate) navigator.vibrate(120);
+    }
+    Home.render();
+  }
+  function init() {
+    const presets = Core.$('#medPresets');
+    if (presets) presets.addEventListener('click', e => {
+      const b = e.target.closest('button[data-min]');
+      if (b) setDuration(Number(b.getAttribute('data-min')));
+    });
+    const startBtn = Core.$('#medStartBtn');
+    if (startBtn) startBtn.addEventListener('click', start);
+    const resetBtn = Core.$('#medResetBtn');
+    if (resetBtn) resetBtn.addEventListener('click', reset);
+    const againBtn = Core.$('#medAgainBtn');
+    if (againBtn) againBtn.addEventListener('click', () => { reset(); });
+    render();
+  }
+  return { init, render, setDuration };
+})();
+
+/* ---------------- Breathe: guided breathing ----------------
+   4-4-4: 4 seconds in, 4 hold, 4 out.
+   4-7-8: 4 seconds in, 7 hold, 8 out.
+   Runs 5 cycles, then a calm completion message. */
+const Breathe = (() => {
+  let pattern = '444';
+  let running = false, timer = null, step = 0, cycle = 0, totalCycles = 5, phaseElapsed = 0, phaseStart = 0, lastTick = 0;
+  function patternPhases() {
+    return pattern === '478'
+      ? [{ label: 'Breathe in', secs: 4 }, { label: 'Hold', secs: 7 }, { label: 'Breathe out', secs: 8 }]
+      : [{ label: 'Breathe in', secs: 4 }, { label: 'Hold', secs: 4 }, { label: 'Breathe out', secs: 4 }];
+  }
+  function totalSeconds() {
+    return patternPhases().reduce((a, p) => a + p.secs, 0);
+  }
+  function render() {
+    const t = Core.$('#brTime'), lab = Core.$('#brLabel'), cyc = Core.$('#brCycle'), btn = Core.$('#brStartBtn');
+    const phases = patternPhases();
+    const cur = phases[step % phases.length];
+    if (t) t.textContent = Core.fmtTime(Math.max(0, cur.secs - phaseElapsed));
+    if (lab) lab.textContent = Core.t(running ? cur.label : 'Breathe');
+    if (cyc) cyc.textContent = Core.t('Cycle') + ' ' + Math.min(cycle + 1, totalCycles) + ' ' + Core.t('of') + ' ' + totalCycles;
+    if (btn) btn.innerHTML = running ? Icons.pause(20) + ' ' + Core.esc(Core.t('Stop')) : Icons.play(20) + ' ' + Core.esc(Core.t('Start breathing'));
+    const circle = Core.$('#brCircle');
+    if (circle) {
+      const frac = cur.secs ? Math.min(1, phaseElapsed / cur.secs) : 0;
+      if (cur.label === 'Breathe in') circle.style.transform = 'scale(' + (0.7 + 0.3 * frac).toFixed(3) + ')';
+      else if (cur.label === 'Breathe out') circle.style.transform = 'scale(' + (1 - 0.3 * frac).toFixed(3) + ')';
+      else circle.style.transform = 'scale(1)';
+    }
+    const desc = Core.$('#brDesc');
+    if (desc) desc.textContent = Core.t(pattern === '478' ? 'Inhale 4 seconds, hold 7, exhale 8.' : 'Inhale 4 seconds, hold 4, exhale 4.');
+  }
+  function tick() {
+    if (!running) return;
+    const now = Date.now();
+    const dt = (now - lastTick) / 1000;
+    lastTick = now;
+    phaseElapsed += dt;
+    const phases = patternPhases();
+    const cur = phases[step % phases.length];
+    if (phaseElapsed >= cur.secs) {
+      phaseElapsed = 0;
+      step++;
+      if (step >= phases.length) {
+        step = 0;
+        cycle++;
+        if (cycle >= totalCycles) { finish(); return; }
+      }
+    }
+    render();
+  }
+  function start() {
+    if (running) { stop(); return; }
+    running = true;
+    step = 0; cycle = 0; phaseElapsed = 0;
+    Core.$('#brDone').classList.add('hidden');
+    lastTick = Date.now();
+    timer = setInterval(tick, 100);
+    render();
+  }
+  function stop() {
+    running = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    step = 0; cycle = 0; phaseElapsed = 0;
+    render();
+  }
+  async function finish() {
+    running = false;
+    if (timer) { clearInterval(timer); timer = null; }
+    step = 0; cycle = 0; phaseElapsed = 0;
+    const totalSecs = totalSeconds() * totalCycles;
+    await Progress.recordSession('breathing', Math.max(1, Math.round(totalSecs / 60)), totalSecs);
+    const res = Account.addXp(25);
+    const done = Core.$('#brDone');
+    if (done) {
+      done.classList.remove('hidden');
+      Core.confetti(done);
+      const lv = Core.$('#brDoneLevel');
+      if (lv) lv.textContent = res.leveledUp ? Core.t('Level up! You reached player level') + ' ' + res.level + '!' : '';
+      const xpLine = Core.$('#brDoneXp');
+      if (xpLine) xpLine.textContent = '+25 XP';
+      if (window.navigator && navigator.vibrate) navigator.vibrate(120);
+    }
+    render();
+    Home.render();
+  }
+  function init() {
+    const seg = Core.$('#brPattern');
+    if (seg) seg.addEventListener('click', e => {
+      const b = e.target.closest('button[data-pattern]');
+      if (!b) return;
+      pattern = b.getAttribute('data-pattern');
+      Core.$$('#brPattern button').forEach(x => x.classList.toggle('on', x === b));
+      if (!running) { step = 0; cycle = 0; phaseElapsed = 0; }
+      render();
+    });
+    const startBtn = Core.$('#brStartBtn');
+    if (startBtn) startBtn.addEventListener('click', start);
+    const againBtn = Core.$('#brAgainBtn');
+    if (againBtn) againBtn.addEventListener('click', () => { Core.$('#brDone').classList.add('hidden'); start(); });
+    render();
+  }
+  return { init, render };
+})();
+
+/* ---------------- Music: calm songs library ----------------
+   Free sources only. Pixabay Music tracks are free for personal and
+   commercial use under the Pixabay Content License, no account needed.
+   They are streamed from the Pixabay CDN; no MP3 file is bundled or
+   stored in the app. Attribution is shown for every track.
+   Web Audio ambient sounds are generated in the browser: no file,
+   no download. A local file upload lets the user play their own
+   calm music; it plays in this app only and is never uploaded. */
+const Music = (() => {
+  const TRACKS = [
+    { kind: 'pixabay', title: 'Tokyo Lofi', artist: 'ZephiraMusic', url: 'https://cdn.pixabay.com/download/audio/2026/09/16/audio_d11dc204cf.mp3?filename=zephiramusic-tokyo-lofi-604786.mp3', page: 'https://pixabay.com/music/lofi-tokyo-lofi-604786/' },
+    { kind: 'pixabay', title: 'Lofi', artist: 'Sub_Clair', url: 'https://cdn.pixabay.com/download/audio/2026/08/15/audio_7249b5f798.mp3?filename=sub_clair-lofi-586095.mp3', page: 'https://pixabay.com/music/lofi-lofi-586095/' },
+    { kind: 'pixabay', title: 'Lofi Music', artist: 'BLESKSOUND', url: 'https://cdn.pixabay.com/download/audio/2026/11/29/audio_485b046643.mp3?filename=blesksound-lofi-music-643774.mp3', page: 'https://pixabay.com/music/lofi-lofi-music-643774/' },
+    { kind: 'ambient', key: 'rain', title: 'Soft Rain', artist: 'Web Audio', url: '' },
+    { kind: 'ambient', key: 'waves', title: 'Ocean Waves', artist: 'Web Audio', url: '' },
+    { kind: 'ambient', key: 'tones', title: 'Soft Tones', artist: 'Web Audio', url: '' }
+  ];
+  let current = null; /* track index */
+  let audio = null;
+  let localUrl = null, localName = '';
+
+  /* Web Audio ambient sounds, generated in the browser. */
+  let actx = null, ambientNodes = null;
+  function getCtx() {
+    if (!actx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      actx = new AC();
+    }
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function noiseBuffer(ctx, seconds) {
+    const buf = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  function startAmbient(key) {
+    const ctx = getCtx();
+    if (!ctx) return false;
+    stopAmbient();
+    const out = ctx.createGain();
+    out.gain.value = 0.22;
+    out.connect(ctx.destination);
+    const nodes = { out: out, sources: [] };
+    if (key === 'rain') {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx, 2);
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = 1200; f.Q.value = 0.4;
+      const g = ctx.createGain(); g.gain.value = 0.5;
+      src.connect(f); f.connect(g); g.connect(out);
+      src.start();
+      nodes.sources.push(src);
+      const src2 = ctx.createBufferSource();
+      src2.buffer = noiseBuffer(ctx, 3);
+      src2.loop = true; src2.playbackRate.value = 0.6;
+      const f2 = ctx.createBiquadFilter();
+      f2.type = 'bandpass'; f2.frequency.value = 3200; f2.Q.value = 1.2;
+      const g2 = ctx.createGain(); g2.gain.value = 0.08;
+      src2.connect(f2); f2.connect(g2); g2.connect(out);
+      src2.start();
+      nodes.sources.push(src2);
+    } else if (key === 'waves') {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffer(ctx, 4);
+      src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = 500; f.Q.value = 0.5;
+      const g = ctx.createGain(); g.gain.value = 0.55;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.08;
+      const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.3;
+      lfo.connect(lfoGain); lfoGain.connect(g.gain);
+      src.connect(f); f.connect(g); g.connect(out);
+      src.start(); lfo.start();
+      nodes.sources.push(src, lfo);
+    } else {
+      /* Soft tones: slow major chord pad, two detuned oscillators. */
+      const freqs = [261.63, 329.63, 392.00, 523.25];
+      freqs.forEach((fr, i) => {
+        const o = ctx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = fr;
+        const g = ctx.createGain(); g.gain.value = 0.05;
+        const lfo = ctx.createOscillator();
+        lfo.frequency.value = 0.05 + i * 0.02;
+        const lg = ctx.createGain(); lg.gain.value = 0.02;
+        lfo.connect(lg); lg.connect(g.gain);
+        o.connect(g); g.connect(out);
+        o.start(); lfo.start();
+        nodes.sources.push(o, lfo);
+      });
+    }
+    ambientNodes = nodes;
+    return true;
+  }
+  function stopAmbient() {
+    if (!ambientNodes) return;
+    try {
+      ambientNodes.sources.forEach(s => { try { s.stop(); } catch (e) { /* already stopped */ } });
+      ambientNodes.out.disconnect();
+    } catch (e) { /* ignore */ }
+    ambientNodes = null;
+  }
+
+  function stopAll() {
+    if (audio) { try { audio.pause(); } catch (e) { /* ignore */ } audio = null; }
+    stopAmbient();
+    current = null;
+    renderList();
+  }
+  function playTrack(i) {
+    const tr = TRACKS[i];
+    if (!tr) return;
+    if (current === i) { stopAll(); return; }
+    stopAll();
+    current = i;
+    if (tr.kind === 'ambient') {
+      if (!startAmbient(tr.key)) { Core.toast(Core.t('Music unavailable right now')); current = null; }
+      renderList();
+      return;
+    }
+    if (tr.kind === 'pixabay') {
+      audio = new Audio();
+      audio.src = tr.url;
+      audio.preload = 'auto';
+      audio.addEventListener('error', () => {
+        Core.toast(Core.t('Music unavailable right now'));
+        if (current === i) { current = null; renderList(); }
+      });
+      audio.addEventListener('ended', () => {
+        if (current === i) { current = null; renderList(); }
+      });
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => { Core.toast(Core.t('Music unavailable right now')); });
+      renderList();
+      return;
+    }
+  }
+  function playLocal(url, name) {
+    stopAll();
+    current = 'local';
+    localUrl = url; localName = name;
+    audio = new Audio();
+    audio.src = url;
+    audio.addEventListener('ended', () => { if (current === 'local') { current = null; renderList(); } });
+    const p = audio.play();
+    if (p && p.catch) p.catch(() => { Core.toast(Core.t('Music unavailable right now')); });
+    renderList();
+  }
+  function trackRow(tr, i) {
+    const isPlaying = current === i;
+    const iconHtml = tr.kind === 'ambient'
+      ? (tr.key === 'rain' ? Icons.rain(22) : tr.key === 'waves' ? Icons.ocean(22) : Icons.tone(22))
+      : Icons.music(22);
+    const license = tr.kind === 'pixabay'
+      ? Core.t('Pixabay Content License: free for personal and commercial use. Streamed from Pixabay, no file is stored in the app.')
+      : Core.t('Generated in your browser with Web Audio. No file, no download.');
+    const link = tr.kind === 'pixabay'
+      ? '<a class="track-link" href="' + tr.page + '" target="_blank" rel="noopener">Pixabay</a>' : '';
+    return '<div class="track' + (isPlaying ? ' playing' : '') + '" data-track="' + i + '">' +
+      '<div class="track-art">' + iconHtml + '</div>' +
+      '<div class="track-meta"><strong>' + Core.esc(tr.title) + '</strong><span>' + Core.esc(tr.artist) + '</span><span class="track-license">' + license + ' ' + link + '</span></div>' +
+      '<button class="icon-btn track-play" data-play="' + i + '" aria-label="' + (isPlaying ? 'Pause' : 'Play') + ' ' + Core.esc(tr.title) + '">' +
+      (isPlaying ? '<span class="eq"><i></i><i></i><i></i></span>' : Icons.play(18)) +
+      '</button></div>';
+  }
+  function renderList() {
+    const list = Core.$('#musicList');
+    if (!list) return;
+    let html = TRACKS.map((tr, i) => trackRow(tr, i)).join('');
+    if (localUrl) {
+      const isPlaying = current === 'local';
+      html += '<div class="track' + (isPlaying ? ' playing' : '') + '">' +
+        '<div class="track-art">' + Icons.music(22) + '</div>' +
+        '<div class="track-meta"><strong>' + Core.esc(localName) + '</strong><span>' + Core.t('Your file, played only in this app. Never uploaded.') + '</span></div>' +
+        '<button class="icon-btn track-play" data-play-local="1" aria-label="Play ' + Core.esc(localName) + '">' +
+        (isPlaying ? '<span class="eq"><i></i><i></i><i></i></span>' : Icons.play(18)) +
+        '</button></div>';
+    }
+    list.innerHTML = html;
+    const label = Core.$('#localFileName');
+    if (label && !localUrl) label.textContent = Core.t('No file chosen');
+  }
+  function init() {
+    const list = Core.$('#musicList');
+    if (list) list.addEventListener('click', e => {
+      const b = e.target.closest('button[data-play]');
+      if (b) { playTrack(Number(b.getAttribute('data-play'))); return; }
+      const bl = e.target.closest('button[data-play-local]');
+      if (bl) {
+        if (current === 'local') { stopAll(); return; }
+        if (localUrl) playLocal(localUrl, localName);
+        return;
+      }
+      const row = e.target.closest('.track[data-track]');
+      if (row) playTrack(Number(row.getAttribute('data-track')));
+    });
+    const chooseBtn = Core.$('#localPickBtn');
+    const fileInput = Core.$('#localFile');
+    if (chooseBtn && fileInput) {
+      chooseBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f) return;
+        if (localUrl) { try { URL.revokeObjectURL(localUrl); } catch (e) { /* ignore */ } }
+        localUrl = URL.createObjectURL(f);
+        localName = f.name;
+        const label = Core.$('#localFileName');
+        if (label) label.textContent = f.name;
+        playLocal(localUrl, localName);
+      });
+    }
+    renderList();
+  }
+  return { init, renderList, playTrack, stopAll, TRACKS };
+})();
+
+/* ---------------- Support: mood check-in, grounding, kind words ---------------- */
+const Support = (() => {
+  const MOODS = ['great', 'good', 'okay', 'low', 'anxious'];
+  let quoteIndex = -1;
+  function render() {
+    renderQuote();
+    renderHistory();
+  }
+  function renderQuote() {
+    const q = Core.$('#kindWord');
+    if (!q) return;
+    let i = Math.floor(Math.random() * Core.QUOTES.length);
+    if (Core.QUOTES.length > 1 && i === quoteIndex) i = (i + 1) % Core.QUOTES.length;
+    quoteIndex = i;
+    const quote = Core.QUOTES[i];
+    q.textContent = '\u201C' + quote.text + '\u201D ' + String.fromCharCode(8212) + ' ' + quote.by;
+  }
+  async function renderHistory() {
+    const list = Core.$('#moodHistory');
+    if (!list) return;
+    const moods = await Progress.moodsForAccount();
+    if (!moods.length) {
+      list.innerHTML = '<p class="note">' + Core.esc(Core.t('No check-ins yet.')) + '</p>';
+      return;
+    }
+    list.innerHTML = moods.slice(0, 10).map(m =>
+      '<div class="row"><span class="row-icon">' + Icons.mood(m.mood, 22) + '</span><span>' + Core.esc(Core.t(m.mood.charAt(0).toUpperCase() + m.mood.slice(1))) + '</span><span class="row-val">' + Core.esc(Core.fmtDateShort(m.date)) + '</span></div>'
+    ).join('');
+  }
+  function init() {
+    const grid = Core.$('#moodGrid');
+    if (grid) grid.addEventListener('click', async e => {
+      const b = e.target.closest('button[data-mood]');
+      if (!b) return;
+      const mood = b.getAttribute('data-mood');
+      await Progress.recordMood(mood);
+      Core.toast(Core.t('Mood saved.'));
+      Home.render();
+      renderHistory();
+    });
+    const another = Core.$('#anotherKind');
+    if (another) another.addEventListener('click', renderQuote);
+    const emailBtn = Core.$('#supportEmailBtn');
+    if (emailBtn) emailBtn.addEventListener('click', () => { location.href = 'mailto:hezlabdev@gmail.com'; });
+    render();
+  }
+  return { init, render };
+})();
+
+/* ---------------- Home ---------------- */
+const Home = (() => {
+  async function render() {
+    const p = Account.progress();
+    const info = Core.playerLevelInfo(p.xp || 0);
+    const today = Core.todayISO();
+    const sessions = await Progress.sessionsForAccount();
+    const todaySessions = sessions.filter(s => s.date === today);
+    const todaySeconds = todaySessions.reduce((a, s) => a + (s.seconds || 0), 0);
+    const quote = Core.pickQuote();
+    const setText = (id, val) => { const el = Core.$(id); if (el) el.textContent = val; };
+    const quoteEl = Core.$('#homeQuote');
+    if (quoteEl) quoteEl.textContent = '\u201C' + quote.text + '\u201D';
+    const quoteBy = Core.$('#homeQuoteBy');
+    if (quoteBy) quoteBy.textContent = String.fromCharCode(8212) + ' ' + quote.by;
+    setText('#homeSessionsToday', String(todaySessions.length));
+    setText('#homeFocusToday', Core.fmtDuration(todaySeconds));
+    setText('#homeStreak', String(p.streak.count || 0));
+    const flame = Core.$('#homeFlame');
+    if (flame) flame.classList.toggle('hot', (p.streak.count || 0) >= 3);
+    setText('#homeXp', String(p.xp || 0));
+    setText('#homeLevel', String(info.level));
+    setText('#homeXpInto', String(info.xpInto));
+    setText('#homeXpNeed', String(info.xpNeeded));
+    const bar = Core.$('#homeXpBar');
+    if (bar) bar.style.width = Math.min(100, Math.round((info.xpInto / info.xpNeeded) * 100)) + '%';
+    const tip = Core.$('#homeTip');
+    if (tip) tip.textContent = Core.pickTip();
+    const nameEl = Core.$('#homeUserName');
+    if (nameEl) nameEl.textContent = Account.isGuest() ? Core.t('Guest account') : Account.name();
+    const focusCount = Core.$('#focusTodayCount');
+    if (focusCount) focusCount.textContent = String(todaySessions.filter(s => s.type === 'focus').length);
+  }
+  function init() {
+    render();
+  }
+  return { init, render };
+})();
+
+/* ---------------- Account view ---------------- */
+const AccountView = (() => {
+  async function render() {
+    const p = Account.progress();
+    const info = Core.playerLevelInfo(p.xp || 0);
+    const sessions = await Progress.sessionsForAccount();
+    const totalSeconds = sessions.reduce((a, s) => a + (s.seconds || 0), 0);
+    const setText = (id, val) => { const el = Core.$(id); if (el) el.textContent = val; };
+    const nameEl = Core.$('#accName');
+    if (nameEl) nameEl.textContent = Account.isGuest() ? Core.t('Guest account') : Account.name();
+    setText('#accLevel', String(info.level));
+    setText('#accXp', String(p.xp || 0));
+    setText('#accSessions', String(sessions.length));
+    setText('#accFocusTime', Core.fmtDuration(totalSeconds));
+    setText('#accStreak', String(p.streak.count || 0));
+    setText('#accBestStreak', String(p.bestStreak || 0));
+    const guestNote = Core.$('#accGuestNote');
+    if (guestNote) guestNote.classList.toggle('hidden', !Account.isGuest());
+    const signOut = Core.$('#accSignOutBtn');
+    if (signOut) signOut.classList.toggle('hidden', Account.isGuest());
+    const form = Core.$('#accFormWrap');
+    if (form) form.classList.toggle('hidden', !Account.isGuest());
+    const list = Core.$('#accSessionsList');
+    if (list) {
+      const recent = sessions.slice().sort((a, b) => (b.at || '').localeCompare(a.at || '')).slice(0, 8);
+      if (!recent.length) {
+        list.innerHTML = '<p class="note">' + Core.esc(Core.t('No sessions yet.')) + '</p>';
+      } else {
+        list.innerHTML = recent.map(s =>
+          '<div class="row"><span>' + Core.esc(Core.t(s.type === 'focus' ? 'Focus' : s.type === 'meditation' ? 'Meditation' : 'Breathing')) + '</span><span class="row-val">' + Core.esc(Core.fmtDuration(s.seconds || 0)) + ' · ' + Core.esc(Core.fmtDateShort(s.date)) + '</span></div>'
+        ).join('');
+      }
+    }
+  }
+  function init() {
+    const modeToggle = Core.$('#accModeToggle');
+    const modeText = Core.$('#accModeText');
+    let mode = 'create';
+    if (modeToggle) modeToggle.addEventListener('click', () => {
+      mode = mode === 'create' ? 'signin' : 'create';
+      if (modeText) modeText.textContent = Core.t(mode === 'create' ? 'Create account' : 'Sign in');
+      const nameRow = Core.$('#accNameRow');
+      if (nameRow) nameRow.classList.toggle('hidden', mode !== 'create');
+      const submit = Core.$('#accSubmitBtn');
+      if (submit) submit.textContent = Core.t(mode === 'create' ? 'Create account' : 'Sign in');
+      if (modeToggle) modeToggle.textContent = Core.t(mode === 'create' ? 'I have an account' : 'Create account');
+    });
+    const submit = Core.$('#accSubmitBtn');
+    if (submit) submit.addEventListener('click', async () => {
+      const name = Core.$('#accNameInput').value.trim();
+      const contact = Core.$('#accContactInput').value.trim();
+      const pass = Core.$('#accPassInput').value;
+      if (mode === 'create' && !name) { Core.toast(Core.t('Please fill in your name, contact and password.')); return; }
+      if (!contact || !pass) { Core.toast(Core.t('Please fill in your name, contact and password.')); return; }
+      if (mode === 'create') {
+        const res = await Account.createAccount(name, contact, pass);
+        if (!res.ok) { Core.toast(Core.t(res.error)); return; }
+        Core.toast(Core.t('Account created. Welcome.'));
+      } else {
+        const res = await Account.signIn(contact, pass);
+        if (!res.ok) { Core.toast(Core.t(res.error)); return; }
+        Core.toast(Core.t('Welcome back.'));
+      }
+      Core.$('#accPassInput').value = '';
+      Core.$('#accContactInput').value = '';
+      Core.$('#accNameInput').value = '';
+      await render();
+      Home.render();
+    });
+    const signOut = Core.$('#accSignOutBtn');
+    if (signOut) signOut.addEventListener('click', async () => {
+      Account.signOut();
+      await render();
+      Home.render();
+      Support.render();
+    });
+    render();
+  }
+  return { init, render };
+})();
+
+/* ---------------- Settings: themes, patch notes, clear data ---------------- */
+const Settings = (() => {
+  function render() {
+    const p = Account.progress();
+    const xpEl = Core.$('#settingsXp');
+    if (xpEl) xpEl.textContent = String(p.xp || 0);
+    const grid = Core.$('#themeGrid');
+    if (!grid) return;
+    grid.innerHTML = Core.THEMES.map(th => {
+      const unlocked = p.themes.indexOf(th.key) >= 0;
+      const active = (Core.settings.accent || 'classic') === th.key;
+      const cost = Core.THEME_COSTS[th.key] || 0;
+      const label = unlocked ? (active ? Icons.check(14) : '') : Icons.lockSm(12);
+      const note = unlocked ? (cost ? '' : Core.t('Free')) : cost + ' XP';
+      return '<button class="theme-card' + (active ? ' on' : '') + '" data-theme="' + th.key + '" style="--th:' + th.color + '">' +
+        '<span class="theme-swatch"><i style="background:' + th.color + '"></i></span>' +
+        '<span class="theme-name">' + Core.esc(Core.t(th.label)) + '</span>' +
+        '<span class="theme-note">' + Core.esc(note) + '</span>' +
+        '<span class="theme-lock">' + label + '</span></button>';
+    }).join('');
+  }
+  function init() {
+    const grid = Core.$('#themeGrid');
+    if (grid) grid.addEventListener('click', e => {
+      const b = e.target.closest('button[data-theme]');
+      if (!b) return;
+      const key = b.getAttribute('data-theme');
+      const p = Account.progress();
+      if (p.themes.indexOf(key) < 0) {
+        const cost = Core.THEME_COSTS[key] || 0;
+        const res = Account.unlockTheme(key, cost);
+        if (!res.ok) {
+          Core.toast(Core.t('You need') + ' ' + res.need + ' ' + Core.t('more XP to unlock'));
+          return;
+        }
+        Core.toast(Core.t('Theme unlocked.'));
+      }
+      Core.settings.accent = key;
+      Core.applyAppTheme();
+      render();
+    });
+    const clearBtn = Core.$('#clearDataBtn');
+    if (clearBtn) clearBtn.addEventListener('click', async () => {
+      if (!window.confirm(Core.t('Are you sure you want to delete all data? This cannot be undone.'))) return;
+      await Store.clearAll();
+      try { localStorage.removeItem('nes_focus_settings'); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem('nes_focus_current'); } catch (e) { /* ignore */ }
+      Core.toast(Core.t('All data cleared.'));
+      setTimeout(() => location.reload(), 700);
+    });
+    render();
+  }
+  return { init, render };
+})();
+
+/* ---------------- Coffee: buy the creator a cup of coffee ----------------
+   Saved on-device only. Nothing is sent to a server. */
+const Coffee = (() => {
+  let previewData = null;
+  async function renderList() {
+    const list = Core.$('#coffeeList');
+    if (!list) return;
+    const all = await Store.getAll('coffees');
+    const mine = all.filter(c => c.accountId === Account.id()).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+    if (!mine.length) {
+      list.innerHTML = '<p class="note">' + Core.esc(Core.t('No coffees yet.')) + ' ' + Core.esc(Core.t('Your first coffee will show up here.')) + '</p>';
+      return;
+    }
+    list.innerHTML = mine.map(c =>
+      '<div class="row"><span class="row-icon">' + Icons.coffee(18) + '</span><span>' + Core.esc(c.name || Core.t('Coffee')) + '</span><span class="row-val">' + (c.amount ? Core.esc(c.amount) + ' Ks' : '') + ' · ' + Core.esc(Core.fmtDateShort(c.date)) + '</span></div>'
+    ).join('');
+  }
+  function init() {
+    const input = Core.$('#coffeeFile');
+    const pick = Core.$('#coffeePickBtn');
+    if (pick && input) {
+      pick.addEventListener('click', () => input.click());
+      input.addEventListener('change', () => {
+        const f = input.files && input.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          previewData = reader.result;
+          const img = Core.$('#coffeePreview');
+          if (img) { img.src = previewData; img.classList.remove('hidden'); }
+          const name = Core.$('#coffeeFileName');
+          if (name) name.textContent = f.name;
+        };
+        reader.readAsDataURL(f);
+      });
+    }
+    const submit = Core.$('#coffeeSubmit');
+    if (submit) submit.addEventListener('click', async () => {
+      if (!previewData) { Core.toast(Core.t('Please choose a screenshot first.')); return; }
+      const form = Core.$('#coffeeForm');
+      const brewing = Core.$('#coffeeBrewing');
+      const thanks = Core.$('#coffeeThanks');
+      if (form) form.classList.add('hidden');
+      if (brewing) brewing.classList.remove('hidden');
+      const rec = {
+        id: Core.uid(), accountId: Account.id(),
+        name: (Core.$('#coffeeName') ? Core.$('#coffeeName').value.trim() : ''),
+        amount: (Core.$('#coffeeAmount') ? Core.$('#coffeeAmount').value.trim() : ''),
+        date: Core.todayISO(), at: new Date().toISOString(),
+        shot: previewData
+      };
+      await Store.put('coffees', rec);
+      setTimeout(() => {
+        if (brewing) brewing.classList.add('hidden');
+        if (thanks) thanks.classList.remove('hidden');
+        renderList();
+        const done = Core.$('#coffeeThanks');
+        if (done) Core.confetti(done);
+      }, 1200);
+    });
+    const again = Core.$('#coffeeAgain');
+    if (again) again.addEventListener('click', () => {
+      const thanks = Core.$('#coffeeThanks');
+      const form = Core.$('#coffeeForm');
+      if (thanks) thanks.classList.add('hidden');
+      if (form) form.classList.remove('hidden');
+      previewData = null;
+      const img = Core.$('#coffeePreview');
+      if (img) { img.classList.add('hidden'); img.removeAttribute('src'); }
+      const name = Core.$('#coffeeFileName');
+      if (name) name.textContent = Core.t('No file chosen');
+      const n = Core.$('#coffeeName'); if (n) n.value = '';
+      const a = Core.$('#coffeeAmount'); if (a) a.value = '';
+      if (input) input.value = '';
+    });
+    renderList();
+  }
+  return { init, renderList };
+})();
+
+/* ---------------- App: startup wiring ---------------- */
+const App = (() => {
+  async function init() {
+    /* Header controls. */
+    const themeBtn = Core.$('#themeBtn');
+    if (themeBtn) themeBtn.addEventListener('click', () => {
+      Core.settings.theme = Core.settings.theme === 'dark' ? 'light' : 'dark';
+      Core.applyTheme();
+    });
+    const langSeg = Core.$('#langSeg');
+    if (langSeg) langSeg.addEventListener('click', e => {
+      const b = e.target.closest('button[data-lang]');
+      if (!b) return;
+      Core.applyLang(b.getAttribute('data-lang'));
+      Home.render(); Music.renderList(); Support.render(); Settings.render(); AccountView.render(); Coffee.renderList();
+    });
+    const menuBtn = Core.$('#menuBtn');
+    const nav = Core.$('#mainNav');
+    if (menuBtn && nav) menuBtn.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    if (nav) nav.addEventListener('click', e => {
+      if (e.target.closest('a')) nav.classList.remove('open');
+    });
+    /* Contact form. */
+    const contactSend = Core.$('#contactSendBtn');
+    if (contactSend) contactSend.addEventListener('click', () => {
+      const q = Core.$('#contactQuestion');
+      const msg = q ? q.value.trim() : '';
+      if (!msg) { Core.toast(Core.t('Please write your question first.')); return; }
+      const name = Core.$('#contactName') ? Core.$('#contactName').value.trim() : '';
+      const text = (name ? name + ': ' : '') + msg;
+      window.open('https://t.me/henzofflimits?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    });
+    /* Terms gate. */
+    const agreeBtn = Core.$('#termsAgree');
+    if (agreeBtn) agreeBtn.addEventListener('click', () => {
+      Core.settings.termsAccepted = true;
+      Core.settings.termsVersion = Core.TERMS_VERSION;
+      Core.settings.termsDate = new Date().toISOString();
+      Core.saveSettingsNow();
+      Core.hideTermsGate();
+      Core.maybeShowWhatsNew();
+    });
+    const declineBtn = Core.$('#termsDecline');
+    if (declineBtn) declineBtn.addEventListener('click', () => {
+      Core.$('#termsGateCard').classList.add('hidden');
+      Core.$('#termsGateDecline').classList.remove('hidden');
+    });
+    const reviewBtn = Core.$('#termsReview');
+    if (reviewBtn) reviewBtn.addEventListener('click', () => {
+      Core.$('#termsGateDecline').classList.add('hidden');
+      Core.$('#termsGateCard').classList.remove('hidden');
+    });
+    const fullTerms = Core.$('#termsFullLink');
+    if (fullTerms) fullTerms.addEventListener('click', e => {
+      e.preventDefault();
+      Core.setTermsReading(true);
+      location.hash = '#terms';
+    });
+    /* What's New. */
+    const wnGotIt = Core.$('#wnGotIt');
+    if (wnGotIt) wnGotIt.addEventListener('click', Core.closeWhatsNew);
+    const wnModal = Core.$('#whatsNewModal');
+    if (wnModal) wnModal.addEventListener('click', e => { if (e.target === wnModal) Core.closeWhatsNew(); });
+    const wnLink = Core.$('#whatsNewLink');
+    if (wnLink) wnLink.addEventListener('click', e => { e.preventDefault(); Core.openWhatsNew([Core.APP_VERSION]); });
+    /* Maintenance screen. */
+    if (Core.MAINTENANCE) {
+      const m = Core.$('#maintenanceScreen');
+      if (m) m.classList.remove('hidden');
+      Core.applyLang(Core.settings.lang);
+      Core.startMaintenanceTimer();
+      Core.initLofi();
+      Core.finishBoot();
+      return;
+    }
+    Core.setBootProgress(15);
+    await Store.migrate();
+    await Account.load();
+    Core.setBootProgress(45);
+    Core.applyTheme();
+    Core.applyAppTheme();
+    Core.applyLang(Core.settings.lang);
+    Core.renderVersion();
+    Home.init();
+    Focus.init();
+    Meditate.init();
+    Breathe.init();
+    Music.init();
+    Support.init();
+    AccountView.init();
+    Settings.init();
+    Coffee.init();
+    Core.setBootProgress(80);
+    Core.renderPatchNotes();
+    window.addEventListener('hashchange', Core.route);
+    Core.route();
+    Core.setBootProgress(95);
+    const gateNeeded = Core.updateTermsGate();
+    Core.finishBoot();
+    if (!gateNeeded) Core.maybeShowWhatsNew();
+  }
+  return { init };
+})();
+
+document.addEventListener('DOMContentLoaded', () => {
+  /* Safety: the loading screen always hides on a 2.5s timeout, even if
+     startup stalls, so it can never stick. */
+  setTimeout(() => Core.hideBootLoader(), 2500);
+  App.init().catch(err => {
+    /* The app must still boot even if a module fails: hide the loader
+       and surface the error on the page instead of a blank screen. */
+    const boot = Core.$('#bootLoader');
+    if (boot) boot.classList.add('boot-done');
+    const errEl = Core.$('#bootError');
+    if (errEl) { errEl.textContent = 'Error: ' + (err && err.message ? err.message : err); errEl.classList.remove('hidden'); }
+    if (window.console && console.error) console.error(err);
+  });
+});
+</script>
+</body>
+</html>
