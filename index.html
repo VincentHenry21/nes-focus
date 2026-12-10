@@ -223,7 +223,6 @@ html.dark .link { color: var(--pink); }
 .maintenance-inner h1 { font-size: 24px; }
 .maintenance-inner p { color: var(--muted); }
 .maintenance-timer { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
-.maintenance-timer.checking { font-size: 16px; color: var(--muted); }
 .lofi { margin-top: 10px; width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md); padding: 12px 14px; background: var(--surface); }
 .lofi-title { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 8px; text-align: left; }
 .lofi-row { display: flex; align-items: center; gap: 10px; }
@@ -594,15 +593,22 @@ html.dark .np-label { color: var(--pink); }
 .theme-note { color: var(--muted); font-size: 12.5px; font-weight: 600; }
 .theme-lock { position: absolute; top: 8px; right: 8px; color: var(--muted); display: flex; background: var(--surface); border-radius: 999px; padding: 3px; }
 
-/* ---------- Patch Notes timeline ---------- */
-.pn-timeline { position: relative; padding-left: 26px; }
-.pn-timeline::before { content: ''; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 1px; background: var(--line-strong); }
-.pn-entry { position: relative; padding-bottom: 24px; }
-.pn-entry:last-child { padding-bottom: 0; }
-.pn-dot {
-  position: absolute; left: -26px; top: 5px; width: 14px; height: 14px; border-radius: 50%;
-  background: var(--pink); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--line-strong);
+/* ---------- Patch Notes path ---------- */
+.pn-path { position: relative; padding-left: 56px; }
+.pn-stop { position: relative; padding-bottom: 32px; }
+.pn-stop:last-child { padding-bottom: 0; }
+.pn-stop-dot {
+  position: absolute; top: 17px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--pink); box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--line-strong);
+  z-index: 1;
 }
+.pn-stop:nth-child(odd) .pn-stop-dot { left: -49px; }
+.pn-stop:nth-child(even) .pn-stop-dot { left: -25px; }
+.pn-stop-link { position: absolute; top: 35px; left: -56px; width: 56px; height: calc(100% - 9px); pointer-events: none; }
+.pn-stop-link svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pn-stop-link path { fill: none; stroke: var(--pink); stroke-width: 2; opacity: 0.45; }
+.pn-stop-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px 16px; }
+.pn-stop:first-child .pn-stop-card { border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink-ring); }
 .pn-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pn-ver { background: var(--pink); color: #fff; border-color: transparent; font-size: 13px; padding: 6px 11px; }
 html.dark .pn-ver { background: var(--pink-dark); }
@@ -669,6 +675,7 @@ html.dark .wn-ver { color: var(--pink); }
 
 @media (min-width: 768px) {
   .page { padding: 24px 24px 96px; }
+  .pn-path { max-width: 760px; }
   .start-grid { grid-template-columns: repeat(4, 1fr); }
   .theme-grid { grid-template-columns: repeat(3, 1fr); }
   .wn-backdrop, .modal-backdrop { align-items: center; }
@@ -733,7 +740,7 @@ html.dark .wn-ver { color: var(--pink); }
   <img class="maintenance-logo" src="logo-pink.png" alt="">
   <h1 data-i18n="Under maintenance">Under maintenance</h1>
   <p class="note" data-i18n="We're updating NES:Focus. We'll be back soon.">We're updating NES:Focus. We'll be back soon.</p>
-  <p class="maintenance-timer" id="maintenanceTimer">Back in about 10:00</p>
+  <p class="maintenance-timer" id="maintenanceTimer">Under maintenance for 00:00:00</p>
   <div class="lofi">
       <p class="lofi-title" data-i18n="Lofi while you wait">Lofi while you wait</p>
     <div class="lofi-row">
@@ -1389,10 +1396,10 @@ html.dark .wn-ver { color: var(--pink); }
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.1.2';
+const APP_VERSION = '1.1.3';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
   '1.0.0': [
     'NES:Focus is here: focus timers, meditation, breathing, and calm songs.',
@@ -1408,6 +1415,10 @@ const WHATS_NEW = {
     'A fun new icon set, chunky, rounded, and friendly, plus a bottom navigation bar on your phone.',
     'Warmer empty states, playful completion celebrations, and level-up toasts.'
   ],
+  '1.1.3': [
+    'Patch Notes is now a winding path, with each version as a milestone stop along the way.',
+    'Maintenance now shows a stopwatch counting up from when the update started, instead of a countdown.'
+  ],
   '1.1.2': [
     'Fixed the Calm songs list: song rows were squeezed into thin pills with clipped titles, caused by a class name shared with the loading bar.'
   ],
@@ -1420,6 +1431,7 @@ const WHATS_NEW = {
 };
 /* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
 const PATCH_DATES = {
+  '1.1.3': '10 Dec 2026',
   '1.1.2': '10 Dec 2026',
   '1.1.1': '10 Dec 2026',
   '1.1.0': '10 Dec 2026',
@@ -1633,8 +1645,7 @@ const I18N_EN = {
   'Support us at NES Digital Hub': 'Support us at NES Digital Hub',
   'Under maintenance': 'Under maintenance',
   "We're updating NES:Focus. We'll be back soon.": "We're updating NES:Focus. We'll be back soon.",
-  'Back in about': 'Back in about',
-  'Almost done, checking...': 'Almost done, checking...',
+  'Under maintenance for': 'Under maintenance for',
   'Lofi while you wait': 'Lofi while you wait',
   'Music unavailable right now': 'Music unavailable right now',
   'Contact us': 'Contact us',
@@ -1859,8 +1870,7 @@ const I18N_MY = {
   'Support us at NES Digital Hub': 'NES Digital Hub မှာ အားပေးပါ',
   'Under maintenance': 'ပြုပြင်ထိန်းသိမ်းနေပါသည်',
   "We're updating NES:Focus. We'll be back soon.": 'NES:Focus ကို အပ်ဒိတ်လုပ်နေပါသည်။ မကြာမီ ပြန်လာပါမည်။',
-  'Back in about': 'ပြန်လာရန် ခန့်မှန်းခြေ',
-  'Almost done, checking...': 'ပြီးခါနီးပါပြီ၊ စစ်ဆေးနေပါသည်...',
+  'Under maintenance for': 'ပြုပြင်ထိန်းသိမ်းနေသည်မှာ',
   'Lofi while you wait': 'စောင့်နေချိန် lofi နားထောင်ပါ',
   'Music unavailable right now': 'အခု ဂီတ မရနိုင်သေးပါဘူး',
   'Contact us': 'ဆက်သွယ်ရန်',
@@ -2062,22 +2072,27 @@ function closeWhatsNew() {
   settings.lastSeenVersion = APP_VERSION;
   saveSettingsNow();
 }
-/* ---------------- Patch Notes: vertical timeline, newest first ---------------- */
+/* ---------------- Patch Notes: winding path, newest first ---------------- */
 function renderPatchNotes() {
   const el = $('#patchNotesList');
   if (!el) return;
   const vers = Object.keys(WHATS_NEW).sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
-  el.innerHTML = '<div class="pn-timeline">' + vers.map((v, i) =>
-    '<article class="pn-entry">' +
-    '<span class="pn-dot" aria-hidden="true"></span>' +
-    '<div class="pn-head">' +
+  el.innerHTML = '<div class="pn-path">' + vers.map((v, i) => {
+    const last = i === vers.length - 1;
+    const curve = (i % 2 === 0)
+      ? 'M16 0 C 40 25, 40 75, 40 100'
+      : 'M40 0 C 16 25, 16 75, 16 100';
+    return '<article class="pn-stop">' +
+    '<span class="pn-stop-dot" aria-hidden="true"></span>' +
+    (last ? '' : '<span class="pn-stop-link" aria-hidden="true"><svg viewBox="0 0 56 100" preserveAspectRatio="none"><path d="' + curve + '" vector-effect="non-scaling-stroke" /></svg></span>') +
+    '<div class="pn-stop-card"><div class="pn-head">' +
     '<span class="badge pn-ver">v' + esc(v) + '</span>' +
     (i === 0 ? '<span class="badge pn-latest">' + esc(t('Latest')) + '</span>' : '') +
     '<span class="badge">' + esc(PATCH_DATES[v] || '') + '</span>' +
     '</div>' +
-    '<ul class="pn-bullets">' + (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>' +
-    '</article>'
-  ).join('') + '</div>';
+    '<ul class="pn-bullets">' + (WHATS_NEW[v] || []).map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></div>' +
+    '</article>';
+  }).join('') + '</div>';
 }
 function maybeShowWhatsNew() {
   if (settings.lastSeenVersion !== APP_VERSION && WHATS_NEW[APP_VERSION]) {
@@ -2092,25 +2107,40 @@ function renderVersion() {
   if (s) s.textContent = v;
 }
 
-/* ---------------- Maintenance timer ---------------- */
+/* ---------------- Maintenance stopwatch ----------------
+   Counts up from the first time the maintenance screen was seen.
+   The start time is saved in localStorage, so the stopwatch keeps
+   counting across reloads. The page reloads every 5 minutes to
+   check whether maintenance is over. */
+const MAINTENANCE_SINCE_KEY = 'nes_focus_maintenance_since';
+function getMaintenanceStart() {
+  try {
+    const raw = localStorage.getItem(MAINTENANCE_SINCE_KEY);
+    const n = raw == null ? NaN : parseInt(raw, 10);
+    if (Number.isFinite(n) && n > 0 && n <= Date.now()) return n;
+  } catch (e) { /* storage blocked */ }
+  const now = Date.now();
+  try { localStorage.setItem(MAINTENANCE_SINCE_KEY, String(now)); } catch (e) { /* storage blocked */ }
+  return now;
+}
+function clearMaintenanceStart() {
+  try { localStorage.removeItem(MAINTENANCE_SINCE_KEY); } catch (e) { /* storage blocked */ }
+}
+function fmtStopwatch(totalSeconds) {
+  const s = Math.max(0, Math.floor(totalSeconds));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
 function startMaintenanceTimer() {
   const el = $('#maintenanceTimer');
   if (!el) return;
-  let left = 600, iv = null;
+  const start = getMaintenanceStart();
   const tick = () => {
-    if (left <= 0) {
-      el.textContent = t('Almost done, checking...');
-      el.classList.add('checking');
-      clearInterval(iv);
-      setTimeout(() => location.reload(), 3000);
-      return;
-    }
-    const m = Math.floor(left / 60), s = left % 60;
-    el.textContent = t('Back in about') + ' ' + m + ':' + String(s).padStart(2, '0');
-    left--;
+    el.textContent = t('Under maintenance for') + ' ' + fmtStopwatch((Date.now() - start) / 1000);
   };
   tick();
-  iv = setInterval(tick, 1000);
+  setInterval(tick, 1000);
+  setTimeout(() => location.reload(), 5 * 60 * 1000);
 }
 
 /* ---------------- Lofi on the maintenance screen ----------------
@@ -2252,7 +2282,7 @@ return {
   setBootProgress, hideBootLoader, finishBoot,
   showTermsGate, hideTermsGate, updateTermsGate, setTermsReading,
   openWhatsNew, closeWhatsNew, maybeShowWhatsNew, renderVersion, renderPatchNotes,
-  startMaintenanceTimer, initLofi, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
+  startMaintenanceTimer, getMaintenanceStart, clearMaintenanceStart, MAINTENANCE_SINCE_KEY, initLofi, APP_VERSION, TERMS_VERSION, MAINTENANCE, WHATS_NEW,
   THEMES, THEME_COSTS, bumpStreak, xpForSession, playerLevelInfo,
   TIPS, pickTip, QUOTES, pickQuote, confetti, LOFI_TRACKS,
   ROUTES
@@ -3630,6 +3660,8 @@ const App = (() => {
       Core.finishBoot();
       return;
     }
+    /* Live again: drop any stored maintenance start time. */
+    Core.clearMaintenanceStart();
     Core.setBootProgress(15);
     await Store.migrate();
     await Account.load();
