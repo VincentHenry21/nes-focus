@@ -208,8 +208,8 @@ html.dark .link { color: var(--pink); }
 .boot-logo { width: 84px; height: 84px; object-fit: contain; }
 .boot-name { font-family: var(--font-head); font-size: 26px; font-weight: 700; letter-spacing: -0.01em; }
 .boot-bar { width: 200px; }
-.track { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
-.track > i { display: block; height: 100%; width: 0; background: var(--pink); border-radius: 999px; transition: width 0.3s ease; }
+.boot-track { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.boot-track > i { display: block; height: 100%; width: 0; background: var(--pink); border-radius: 999px; transition: width 0.3s ease; }
 .boot-err { color: var(--red); font-size: 13px; max-width: 320px; }
 
 /* ---------- Maintenance screen ---------- */
@@ -530,7 +530,7 @@ html.dark .xp-line { color: var(--pink); }
 
 /* ---------- Music: premium player ---------- */
 .track-list { display: flex; flex-direction: column; }
-.track { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.track { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); cursor: pointer; height: auto; min-height: 80px; background: transparent; border-radius: 0; overflow: visible; }
 .track:last-child { border-bottom: 0; }
 .track-art { width: 56px; height: 56px; border-radius: var(--radius-md); background: linear-gradient(135deg, var(--pink-soft), var(--surface-3)); color: var(--pink-dark); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 html.dark .track-art { color: var(--pink); }
@@ -723,7 +723,7 @@ html.dark .wn-ver { color: var(--pink); }
   <div class="boot-inner">
     <img class="boot-logo" src="logo-pink-tile.png" alt="">
     <div class="boot-name">NES:Focus</div>
-    <div class="boot-bar"><div class="track"><i id="bootBarFill"></i></div></div>
+    <div class="boot-bar"><div class="boot-track"><i id="bootBarFill"></i></div></div>
     <p class="boot-err hidden" id="bootError"></p>
   </div>
 </div>
@@ -1389,10 +1389,10 @@ html.dark .wn-ver { color: var(--pink); }
 const Core = (() => {
 /* Version rule: bump the version on every deployment. Patch number for fixes, minor number for new features. */
 /* Rule for future updates: add a new WHATS_NEW entry and bump APP_VERSION, the dialog appears by itself after the update. */
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.1.2';
 const TERMS_VERSION = '1.0';
 /* Maintenance mode: set MAINTENANCE = true and deploy to show maintenance during an update, then deploy the new version with MAINTENANCE = false to go live. */
-const MAINTENANCE = false;
+const MAINTENANCE = true;
 const WHATS_NEW = {
   '1.0.0': [
     'NES:Focus is here: focus timers, meditation, breathing, and calm songs.',
@@ -1408,6 +1408,9 @@ const WHATS_NEW = {
     'A fun new icon set, chunky, rounded, and friendly, plus a bottom navigation bar on your phone.',
     'Warmer empty states, playful completion celebrations, and level-up toasts.'
   ],
+  '1.1.2': [
+    'Fixed the Calm songs list: song rows were squeezed into thin pills with clipped titles, caused by a class name shared with the loading bar.'
+  ],
   '1.1.1': [
     'Patch Notes got a fresh timeline look, newest first with a Latest tag.',
     'Four new free themes: Lavender Dream, Mint Fresh, Peach Glow, and Sky Calm.',
@@ -1417,6 +1420,7 @@ const WHATS_NEW = {
 };
 /* Patch Notes dates, one per version in WHATS_NEW. Newest version is listed first in the Patch Notes view. */
 const PATCH_DATES = {
+  '1.1.2': '10 Dec 2026',
   '1.1.1': '10 Dec 2026',
   '1.1.0': '10 Dec 2026',
   '1.0.0': '10 Dec 2026'
